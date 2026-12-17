@@ -6,12 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 from qtpy.QtWidgets import QComboBox
-from stoner_measurement_xray.controller import XrayMotionMode
-from stoner_measurement_xray.plugins.scan import XrayDiffractometerScanPlugin
-
 from stoner_measurement.plugins.base_plugin import BasePlugin
 from stoner_measurement.scan import SteppedScanGenerator
 from stoner_measurement.ui.widgets import SISpinBox
+from stoner_measurement_xray.controller import XrayMotionMode
+from stoner_measurement_xray.plugins.scan import XrayDiffractometerScanPlugin
 
 
 class _FakeXrayEngine:
@@ -127,7 +126,7 @@ def test_scan_axis_setting_widget_and_json_round_trip(fake_engine, qapp):
     plugin.axes = XrayMotionMode.TWO_THETA
     plugin.count_time = "0.25 + abs(xray_scan.value) / 20"
 
-    widget = plugin._plugin_config_tabs()  # noqa: SLF001
+    widget = plugin._plugin_config_tabs()
     combo = widget.findChild(QComboBox, "xray_motion_axes")
     count_time = widget.findChild(SISpinBox, "xray_count_time")
     restored = BasePlugin.from_json(plugin.to_json())

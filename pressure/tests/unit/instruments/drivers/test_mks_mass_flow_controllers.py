@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import pytest
+from stoner_measurement.instruments.transport import NullTransport
 from stoner_measurement_pressure.instruments.mass_flow import (
     MassFlowController,
     MassFlowControllerCapabilities,
 )
 from stoner_measurement_pressure.instruments.mks import MKSPR4000BS, MKSPSR1A, MKSPSR4A
-from stoner_measurement_pressure.instruments.mks_protocol import MKSPR4000Protocol, MKSPSRProtocol
-
-from stoner_measurement.instruments.transport import NullTransport
+from stoner_measurement_pressure.instruments.mks_protocol import (
+    MKSPR4000Protocol,
+    MKSPSRProtocol,
+)
 
 
 def _null(responses=None):

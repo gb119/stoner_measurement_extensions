@@ -6,8 +6,8 @@ import math
 from typing import Any
 
 from qtpy.QtWidgets import QFormLayout, QWidget
-
 from stoner_measurement.plugins.command.set_engine_state import SetEngineStateCommand
+
 from stoner_measurement_xray.controller import XrayControllerEngine, XrayMotionMode
 from stoner_measurement_xray.plugins.shared import (
     add_xray_motion_mode_row,

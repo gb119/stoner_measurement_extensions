@@ -5,17 +5,20 @@ from importlib.util import find_spec
 
 import pytest
 from qtpy.QtWidgets import QMessageBox
+from stoner_measurement.core.serializer import sequence_from_json, sequence_to_json
+from stoner_measurement.plugins.command.evaluate_expression import (
+    EvaluateExpressionCommand,
+)
+from stoner_measurement.plugins.command.make_safe import MakeSafeCommand
 from stoner_measurement_pressure.controller import PressureControllerEngine
-from stoner_measurement_pressure.controller.config import save_pressure_controller_config
+from stoner_measurement_pressure.controller.config import (
+    save_pressure_controller_config,
+)
 from stoner_measurement_pressure.instruments.simulated import (
     SimulatedMassFlowController,
     SimulatedPressureGaugeController,
 )
 from stoner_measurement_pressure.provider import PRESSURE_PROVIDER
-
-from stoner_measurement.core.serializer import sequence_from_json, sequence_to_json
-from stoner_measurement.plugins.command.evaluate_expression import EvaluateExpressionCommand
-from stoner_measurement.plugins.command.make_safe import MakeSafeCommand
 
 _OLD_MODULES = {
     "stoner_measurement_pressure.plugins.monitor": "stoner_measurement.plugins.monitor.pressure_controller",

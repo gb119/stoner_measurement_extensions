@@ -213,10 +213,10 @@ def test_connect_restores_preferred_drivers_and_disconnect_stops_timer(monkeypat
 
     assert engine.pressure_connect_calls == 1
     assert engine.mfc_connect_calls == 1
-    assert plugin._timer.isActive() is True  # noqa: SLF001
+    assert plugin._timer.isActive() is True
 
     plugin.disconnect()
-    assert plugin._timer.isActive() is False  # noqa: SLF001
+    assert plugin._timer.isActive() is False
 
 
 def test_connect_rejects_absent_controllers(monkeypatch, qapp):
@@ -272,7 +272,7 @@ def test_json_round_trip_restores_channel_and_report_configuration(monkeypatch, 
     data = plugin.to_json()
     restored = _make_plugin(_FakeEngine(_make_state()), monkeypatch)
 
-    restored._restore_from_json(data)  # noqa: SLF001
+    restored._restore_from_json(data)
 
     assert restored.pressure_channels == [2]
     assert restored.mfc_channels == [1, 3]
@@ -291,13 +291,13 @@ def test_settings_widget_updates_plugin_and_refreshes_catalog(
     )
     widget = managed_qt_widget(plugin.config_widget())
 
-    widget._pressure_channels_edit.setText("2, 4, invalid")  # noqa: SLF001
-    widget._pressure_channels_edit.editingFinished.emit()  # noqa: SLF001
-    widget._mfc_channels_edit.setText("1, 3")  # noqa: SLF001
-    widget._mfc_channels_edit.editingFinished.emit()  # noqa: SLF001
-    widget._cb_pressures.setChecked(False)  # noqa: SLF001
-    widget._cb_flow_actual.setChecked(False)  # noqa: SLF001
-    widget._cb_force_poll.setChecked(True)  # noqa: SLF001
+    widget._pressure_channels_edit.setText("2, 4, invalid")
+    widget._pressure_channels_edit.editingFinished.emit()
+    widget._mfc_channels_edit.setText("1, 3")
+    widget._mfc_channels_edit.editingFinished.emit()
+    widget._cb_pressures.setChecked(False)
+    widget._cb_flow_actual.setChecked(False)
+    widget._cb_force_poll.setChecked(True)
 
     assert plugin.pressure_channels == [2, 4]
     assert plugin.mfc_channels == [1, 3]

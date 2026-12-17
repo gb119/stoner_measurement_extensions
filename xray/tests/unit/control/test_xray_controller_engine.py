@@ -15,7 +15,7 @@ def test_engine_moves_all_three_motion_sets_and_reads_detector(qapp):
     engine = XrayControllerEngine()
     simulator = SimulatedXrayDiffractometer()
     engine.connect_instrument(simulator)
-    engine._timer.stop()  # noqa: SLF001 - keep this synchronous test deterministic
+    engine._timer.stop()
 
     theta_state = engine.move_to(10.0, XrayMotionMode.THETA)
     two_theta_state = engine.move_to(25.0, XrayMotionMode.TWO_THETA)
@@ -56,12 +56,12 @@ def test_polling_rate_can_be_changed_and_disabled(qapp):
 
     engine.set_polling_rate(4.0)
     assert engine.polling_rate_hz == pytest.approx(4.0)
-    assert engine._timer.interval() == 250  # noqa: SLF001
-    assert engine._timer.isActive()  # noqa: SLF001
+    assert engine._timer.interval() == 250
+    assert engine._timer.isActive()
 
     engine.set_polling_rate(0.0)
     assert engine.polling_rate_hz == pytest.approx(0.0)
-    assert not engine._timer.isActive()  # noqa: SLF001
+    assert not engine._timer.isActive()
     assert engine.status is XrayEngineStatus.CONNECTED
     engine.shutdown()
 

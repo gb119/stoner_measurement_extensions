@@ -8,6 +8,7 @@ import time
 from collections.abc import Callable, Sequence
 
 from stoner_measurement.instruments.transport import NullTransport
+
 from stoner_measurement_xray.instruments.contract import (
     AxisDirection,
     CancelCheck,

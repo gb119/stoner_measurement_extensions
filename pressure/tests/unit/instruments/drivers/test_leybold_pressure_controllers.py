@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import pytest
-from stoner_measurement_pressure.instruments.leybold import LeyboldCenterThree, LeyboldDisplayThree
-from stoner_measurement_pressure.instruments.pressure import PressureStatus, PressureUnit
-
 from stoner_measurement.instruments.errors import InstrumentError
 from stoner_measurement.instruments.transport import NullTransport
+from stoner_measurement_pressure.instruments.leybold import (
+    LeyboldCenterThree,
+    LeyboldDisplayThree,
+)
+from stoner_measurement_pressure.instruments.pressure import (
+    PressureStatus,
+    PressureUnit,
+)
 
 
 def _ack_payload(payload: str) -> list[bytes]:

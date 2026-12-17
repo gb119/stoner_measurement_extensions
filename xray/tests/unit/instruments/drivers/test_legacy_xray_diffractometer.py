@@ -7,6 +7,8 @@ from abc import ABC
 from collections import Counter
 
 import pytest
+from stoner_measurement.instruments.driver_manager import InstrumentDriverManager
+from stoner_measurement.instruments.transport import NullTransport
 from stoner_measurement_xray.instruments import (
     DiffractometerMechanics,
     LegacyXrayDiffractometer,
@@ -15,9 +17,7 @@ from stoner_measurement_xray.instruments import (
     XrayMotionDisabledError,
     XrayTravelLimitError,
 )
-
-from stoner_measurement.instruments.driver_manager import InstrumentDriverManager
-from stoner_measurement.instruments.transport import NullTransport
+from stoner_measurement_xray.instruments.protocol import XrayFrameLengthError
 
 
 def _bcd(value: int, width: int) -> bytes:
@@ -73,6 +73,24 @@ def test_snapshot_writes_only_binary_f0_and_requests_fixed_frame():
     assert snapshot.two_theta_deg == 2.0
     assert snapshot.counts == 123
     assert transport.write_log == [b"\xF0"]
+
+
+def test_snapshot_recovers_when_the_retry_returns_a_valid_frame():
+    driver, transport = _driver([b"", _frame(counts=123)])
+
+    assert driver.read_snapshot().counts == 123
+    assert transport.write_log == [b"\xF0", b"\xF0"]
+
+
+@pytest.mark.parametrize("retry_enabled", [False, True])
+def test_snapshot_propagates_framing_error_after_the_final_attempt(retry_enabled):
+    driver, transport = _driver([b"", b""])
+    driver.retry_snapshot_once = retry_enabled
+
+    with pytest.raises(XrayFrameLengthError):
+        driver.read_snapshot()
+
+    assert transport.write_log == [b"\xF0"] * (2 if retry_enabled else 1)
 
 
 def test_increasing_reflection_step_moves_theta_and_detector_clockwise():

@@ -5,8 +5,12 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 import pytest
+from stoner_measurement.ui.widgets import VisaResourceStatus
 from stoner_measurement_pressure.controller.engine import PressureControllerEngine
-from stoner_measurement_pressure.controller.types import PressureEngineReading, PressureEngineState
+from stoner_measurement_pressure.controller.types import (
+    PressureEngineReading,
+    PressureEngineState,
+)
 from stoner_measurement_pressure.instruments.pressure import (
     PressureReading,
     PressureStatus,
@@ -18,8 +22,6 @@ from stoner_measurement_pressure.instruments.simulated import (
 )
 from stoner_measurement_pressure.panel import PressureControlPanel
 
-from stoner_measurement.ui.widgets import VisaResourceStatus
-
 
 @pytest.fixture
 def panel(qtbot):
@@ -27,38 +29,38 @@ def panel(qtbot):
     widget = PressureControlPanel()
     qtbot.addWidget(widget)
     yield widget
-    widget._engine.shutdown()  # noqa: SLF001
+    widget._engine.shutdown()
 
 
 def test_save_button_is_outside_both_controller_groups(panel):
     """The shared YAML save action is not owned by either connection group."""
-    assert panel._btn_save_configuration.parentWidget() is not panel._address_group  # noqa: SLF001
-    assert panel._btn_save_configuration.parentWidget() is not panel._mfc_address_group  # noqa: SLF001
+    assert panel._btn_save_configuration.parentWidget() is not panel._address_group
+    assert panel._btn_save_configuration.parentWidget() is not panel._mfc_address_group
 
 
 @pytest.mark.parametrize("transport", ["Serial", "GPIB", "Ethernet", "Null (test)"])
 def test_mfc_connection_indicator_tracks_all_transport_types(panel, transport):
     """Every MFC address presentation receives connected styling."""
-    engine = panel._engine  # noqa: SLF001
+    engine = panel._engine
     engine.connect_mfc_instrument(SimulatedMassFlowController())
-    engine._connected_mfc_transport_name = transport  # noqa: SLF001
-    engine._connected_mfc_address = ""  # noqa: SLF001
+    engine._connected_mfc_transport_name = transport
+    engine._connected_mfc_address = ""
 
-    panel._sync_existing_connection_state()  # noqa: SLF001
+    panel._sync_existing_connection_state()
 
-    index = panel._mfc_transport_combo.findText(transport)  # noqa: SLF001
+    index = panel._mfc_transport_combo.findText(transport)
     if index == 0:
-        assert panel._mfc_serial_port_combo.status is VisaResourceStatus.CONNECTED  # noqa: SLF001
+        assert panel._mfc_serial_port_combo.status is VisaResourceStatus.CONNECTED
     elif index == 1:
-        assert panel._mfc_gpib_resource_combo.status is VisaResourceStatus.CONNECTED  # noqa: SLF001
+        assert panel._mfc_gpib_resource_combo.status is VisaResourceStatus.CONNECTED
     else:
-        widget = panel._mfc_ethernet_form_widget if index == 2 else panel._mfc_null_form_widget  # noqa: SLF001
+        widget = panel._mfc_ethernet_form_widget if index == 2 else panel._mfc_null_form_widget
         assert "#90ee90" in widget.styleSheet()
 
 
 def test_chart_uses_log_pressure_axis_and_live_value_legend(panel):
     """Pressure is logarithmic and incoming traces expose current values."""
-    assert panel._chart_widget._axis_log_scale["left"] is True  # noqa: SLF001
+    assert panel._chart_widget._axis_log_scale["left"] is True
     state = PressureEngineState(
         reading=PressureEngineReading(timestamp=datetime.now(tz=UTC), readings={}),
         readings={1: PressureReading(1, 1.2e-6, PressureUnit.MBAR, PressureStatus.OK)},
@@ -66,19 +68,19 @@ def test_chart_uses_log_pressure_axis_and_live_value_legend(panel):
         flow_unit="sccm",
     )
 
-    panel._on_state_updated(state)  # noqa: SLF001
+    panel._on_state_updated(state)
 
-    assert panel._legend_items["Pressure 1"].text(1) == "1.2000E-06 mbar"  # noqa: SLF001
-    assert panel._legend_items["Flow actual 1"].text(1) == "0.25 sccm"  # noqa: SLF001
+    assert panel._legend_items["Pressure 1"].text(1) == "1.2000E-06 mbar"
+    assert panel._legend_items["Flow actual 1"].text(1) == "0.25 sccm"
 
 
 def test_chart_duration_sets_fixed_real_time_window(panel):
     """Changing duration changes the physical x range rather than auto-fitting data."""
-    index = panel._duration_combo.findData(60)  # noqa: SLF001
+    index = panel._duration_combo.findData(60)
 
-    panel._duration_combo.setCurrentIndex(index)  # noqa: SLF001
+    panel._duration_combo.setCurrentIndex(index)
 
-    assert panel._chart_widget._axis_range("bottom") == pytest.approx(  # noqa: SLF001
+    assert panel._chart_widget._axis_range("bottom") == pytest.approx(
         (-3600.0, 0.0)
     )
 
@@ -86,23 +88,23 @@ def test_chart_duration_sets_fixed_real_time_window(panel):
 def test_monitor_reports_supported_interlocks(panel):
     """Named interlock states appear only when supplied by the driver state."""
     state = PressureEngineState(interlocks={"Vacuum": True, "Water": False})
-    panel._on_state_updated(state)  # noqa: SLF001
+    panel._on_state_updated(state)
 
-    assert panel._interlock_group.isHidden() is False  # noqa: SLF001
+    assert panel._interlock_group.isHidden() is False
     values = {
-        panel._interlock_table.item(row, 0).text(): panel._interlock_table.item(row, 1).text()  # noqa: SLF001
-        for row in range(panel._interlock_table.rowCount())  # noqa: SLF001
+        panel._interlock_table.item(row, 0).text(): panel._interlock_table.item(row, 1).text()
+        for row in range(panel._interlock_table.rowCount())
     }
     assert values == {"Vacuum": "OK", "Water": "Tripped"}
 
 
 def test_monitor_places_gauge_controls_and_interlocks_side_by_side(panel):
     """The two narrow monitor tables share a row above the expanding MFC table."""
-    layout = panel._monitor_aux_layout  # noqa: SLF001
+    layout = panel._monitor_aux_layout
 
     assert layout.count() == 2
-    assert layout.itemAt(0).widget() is panel._gauge_table.parentWidget()  # noqa: SLF001
-    assert layout.itemAt(1).widget() is panel._interlock_group  # noqa: SLF001
+    assert layout.itemAt(0).widget() is panel._gauge_table.parentWidget()
+    assert layout.itemAt(1).widget() is panel._interlock_group
 
 
 def test_engine_aggregates_mfc_read_errors_into_main_status(qapp):

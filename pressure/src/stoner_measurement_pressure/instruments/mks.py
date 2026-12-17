@@ -4,14 +4,19 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import ClassVar
 
 from stoner_measurement.instruments.protocol.base import BaseProtocol
 from stoner_measurement.instruments.transport.base import BaseTransport
+
 from stoner_measurement_pressure.instruments.mass_flow import (
     MassFlowController,
     MassFlowControllerCapabilities,
 )
-from stoner_measurement_pressure.instruments.mks_protocol import MKSPR4000Protocol, MKSPSRProtocol
+from stoner_measurement_pressure.instruments.mks_protocol import (
+    MKSPR4000Protocol,
+    MKSPSRProtocol,
+)
 
 _PSR_VALUE_INDEX_RE = re.compile(r"^P(\d{2})$", re.IGNORECASE)
 _PSR_NUMERIC_TOKEN_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
@@ -30,7 +35,7 @@ class MKSPR4000BS(MassFlowController):
 
     DISPLAY_NAME = "MKS PR4000B-S"
 
-    _UNIT_NAMES = {
+    _UNIT_NAMES: ClassVar[dict[int, str]] = {
         0: "ubar",
         1: "mbar",
         2: "bar",
@@ -174,7 +179,9 @@ class _MKSPSRBase(MassFlowController):
     """Shared implementation for the MKS PSR controller family."""
 
     DISPLAY_NAME = "MKS PSR"
-    CHANNEL_PORTS: dict[int, _PSRChannelPorts] = {1: _PSRChannelPorts("01", "02")}
+    CHANNEL_PORTS: ClassVar[dict[int, _PSRChannelPorts]] = {
+        1: _PSRChannelPorts("01", "02"),
+    }
 
     def __init__(
         self,
@@ -359,7 +366,7 @@ class _MKSPSRBase(MassFlowController):
 
     def _encode_scaled(self, value: float, channel: int) -> str:
         scale = 10 ** self._decimal_places_for_channel(channel)
-        return str(int(round(value * scale)))
+        return str(round(value * scale))
 
     def _decode_scaled(self, raw: str, channel: int) -> float:
         scale = 10 ** self._decimal_places_for_channel(channel)
@@ -407,7 +414,9 @@ class MKSPSR1A(_MKSPSRBase):
     """Driver for the MKS PSR1A single-channel controller."""
 
     DISPLAY_NAME = "MKS PSR1A"
-    CHANNEL_PORTS = {1: _PSRChannelPorts("01", "02")}
+    CHANNEL_PORTS: ClassVar[dict[int, _PSRChannelPorts]] = {
+        1: _PSRChannelPorts("01", "02"),
+    }
 
     def get_capabilities(self) -> MassFlowControllerCapabilities:
         return MassFlowControllerCapabilities(
@@ -424,7 +433,7 @@ class MKSPSR4A(_MKSPSRBase):
     """Driver for the MKS PSR4A four-channel controller."""
 
     DISPLAY_NAME = "MKS PSR4A"
-    CHANNEL_PORTS = {
+    CHANNEL_PORTS: ClassVar[dict[int, _PSRChannelPorts]] = {
         1: _PSRChannelPorts("01", "02"),
         2: _PSRChannelPorts("03", "04"),
         3: _PSRChannelPorts("05", "06"),

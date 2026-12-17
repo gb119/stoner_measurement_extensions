@@ -4,14 +4,6 @@ import json
 
 import pytest
 from qtpy.QtWidgets import QMessageBox
-from stoner_measurement_xray.controller import XrayControllerEngine
-from stoner_measurement_xray.controller.config import save_xray_controller_config
-from stoner_measurement_xray.instruments import SimulatedXrayDiffractometer
-from stoner_measurement_xray.plugins.read import ReadDiffractometerCommand
-from stoner_measurement_xray.plugins.scan import XrayDiffractometerScanPlugin
-from stoner_measurement_xray.plugins.set_angle import SetDiffractometerCommand
-from stoner_measurement_xray.provider import XRAY_INSTANCE_ID, XRAY_PROVIDER
-
 from stoner_measurement.app import MeasurementApp
 from stoner_measurement.app_config import save_app_config
 from stoner_measurement.core.controller_providers import ControllerUnavailable
@@ -19,6 +11,13 @@ from stoner_measurement.core.serializer import sequence_from_json, sequence_to_j
 from stoner_measurement.plugins.command.make_safe import MakeSafeCommand
 from stoner_measurement.scan.list_generator import ListScanGenerator
 from stoner_measurement.ui.settings_dialog import SettingsDialog
+from stoner_measurement_xray.controller import XrayControllerEngine
+from stoner_measurement_xray.controller.config import save_xray_controller_config
+from stoner_measurement_xray.instruments import SimulatedXrayDiffractometer
+from stoner_measurement_xray.plugins.read import ReadDiffractometerCommand
+from stoner_measurement_xray.plugins.scan import XrayDiffractometerScanPlugin
+from stoner_measurement_xray.plugins.set_angle import SetDiffractometerCommand
+from stoner_measurement_xray.provider import XRAY_INSTANCE_ID, XRAY_PROVIDER
 
 _OLD_MODULES = {
     XrayDiffractometerScanPlugin.__module__: "stoner_measurement.plugins.state_scan.xray_diffractometer",

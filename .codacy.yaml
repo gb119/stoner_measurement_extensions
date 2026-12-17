@@ -1,0 +1,23 @@
+---
+engines:
+  bandit:
+    exclude_paths:
+      - "pressure/tests/**"
+      - "xray/tests/**"
+  # Test doubles and scenarios follow the core project's complexity policy.
+  prospector:
+    exclude_paths:
+      - "pressure/tests/**"
+      - "xray/tests/**"
+  metric:
+    exclude_paths:
+      - "pressure/tests/**"
+      - "xray/tests/**"
+  pylintpython3:
+    exclude_paths:
+      - "pressure/tests/**"
+      - "xray/tests/**"
+  opengrep:
+    exclude_paths:
+      - "pressure/tests/**"
+      - "xray/tests/**"

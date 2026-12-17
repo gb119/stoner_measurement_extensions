@@ -1,7 +1,7 @@
 name: Publish a controller extension
 
 on:
-  workflow_dispatch:
+  workflow_dispatch:  # checkov:skip=CKV_GHA_7: Maintainers select a tagged release and its destination.
     inputs:
       extension:
         description: Extension to publish

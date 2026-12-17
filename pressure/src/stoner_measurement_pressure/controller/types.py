@@ -6,7 +6,10 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 
-from stoner_measurement_pressure.instruments.pressure import PressureReading, PressureUnit
+from stoner_measurement_pressure.instruments.pressure import (
+    PressureReading,
+    PressureUnit,
+)
 
 
 class PressureEngineStatus(Enum):

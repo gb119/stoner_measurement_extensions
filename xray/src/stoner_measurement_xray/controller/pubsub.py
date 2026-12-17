@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from qtpy.QtCore import QObject
-
 from stoner_measurement.qt_compat import pyqtSignal
+
 from stoner_measurement_xray.controller.types import XrayEngineState, XrayEngineStatus
 
 

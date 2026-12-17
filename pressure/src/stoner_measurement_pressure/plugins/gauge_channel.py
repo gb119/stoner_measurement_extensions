@@ -5,9 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 from qtpy.QtWidgets import QFormLayout, QLineEdit, QWidget
-
 from stoner_measurement.plugins.command.base import CommandPlugin
 from stoner_measurement.ui.widgets import WrappingLabel
+
 from stoner_measurement_pressure.controller.engine import PressureControllerEngine
 from stoner_measurement_pressure.provider import PRESSURE_PROVIDER_ID, controller_for
 

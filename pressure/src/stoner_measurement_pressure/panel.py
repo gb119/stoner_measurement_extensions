@@ -25,9 +25,11 @@ from qtpy.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-
 from stoner_measurement.core.sequence_engine import SequenceEngine
-from stoner_measurement.instruments.addressing import DEFAULT_ETHERNET_HOST, DEFAULT_ETHERNET_PORT
+from stoner_measurement.instruments.addressing import (
+    DEFAULT_ETHERNET_HOST,
+    DEFAULT_ETHERNET_PORT,
+)
 from stoner_measurement.instruments.driver_manager import InstrumentDriverManager
 from stoner_measurement.qt_compat import pyqtSlot
 from stoner_measurement.ui.chart_trace_controls import ChartTraceControls
@@ -48,8 +50,12 @@ from stoner_measurement.ui.widgets import (
 )
 from stoner_measurement.ui.widgets.make_safe_button import MakeSafeButton
 from stoner_measurement.ui.window_activation import show_window_in_front
+
 from stoner_measurement_pressure.controller.engine import PressureControllerEngine
-from stoner_measurement_pressure.controller.types import PressureEngineState, PressureEngineStatus
+from stoner_measurement_pressure.controller.types import (
+    PressureEngineState,
+    PressureEngineStatus,
+)
 from stoner_measurement_pressure.instruments.mass_flow import MassFlowController
 from stoner_measurement_pressure.instruments.pressure import (
     PressureGaugeController,
@@ -946,6 +952,7 @@ class PressureControlPanel(QWidget):
             self._engine.set_gauge_channel_enabled(channel, enabled)
             self._engine.read_controller_state()
         except Exception as exc:
+            logger.exception("Failed to update gauge channel %d", channel)
             QMessageBox.warning(
                 self, "Gauge Channel", f"Failed to update gauge channel {channel}:\n{exc}"
             )
@@ -958,6 +965,7 @@ class PressureControlPanel(QWidget):
             self._engine.set_flow_rate(channel, float(widget.text()))
             self._engine.read_controller_state()
         except Exception as exc:
+            logger.exception("Failed to set flow on channel %d", channel)
             QMessageBox.warning(
                 self, "Set Flow", f"Failed to set flow on channel {channel}:\n{exc}"
             )
@@ -970,6 +978,7 @@ class PressureControlPanel(QWidget):
             self._engine.set_target_pressure(channel, float(widget.text()))
             self._engine.read_controller_state()
         except Exception as exc:
+            logger.exception("Failed to set target pressure on channel %d", channel)
             QMessageBox.warning(
                 self,
                 "Set Target Pressure",
@@ -1001,6 +1010,7 @@ class PressureControlPanel(QWidget):
             self._engine.preferred_mfc_address = mfc_address
             path = self._engine.save_configuration()
         except Exception as exc:
+            logger.exception("Failed to save pressure controller configuration")
             QMessageBox.critical(
                 self, "Save Configuration", f"Failed to save configuration:\n{exc}"
             )

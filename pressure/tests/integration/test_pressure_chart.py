@@ -6,13 +6,6 @@ from datetime import UTC, datetime
 
 import pytest
 from qtpy.QtWidgets import QMessageBox
-from stoner_measurement_pressure.controller.types import PressureEngineReading, PressureEngineState
-from stoner_measurement_pressure.instruments.pressure import (
-    PressureReading,
-    PressureStatus,
-    PressureUnit,
-)
-
 from stoner_measurement.instruments.magnet_controller import MagnetState
 from stoner_measurement.instruments.temperature_controller import SensorStatus
 from stoner_measurement.magnet_control.types import MagnetEngineState, MagnetReading
@@ -21,6 +14,15 @@ from stoner_measurement.plugins.command.save import SaveCommand
 from stoner_measurement.temperature_control.types import (
     TemperatureChannelReading,
     TemperatureEngineState,
+)
+from stoner_measurement_pressure.controller.types import (
+    PressureEngineReading,
+    PressureEngineState,
+)
+from stoner_measurement_pressure.instruments.pressure import (
+    PressureReading,
+    PressureStatus,
+    PressureUnit,
 )
 
 

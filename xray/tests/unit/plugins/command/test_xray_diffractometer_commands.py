@@ -8,14 +8,16 @@ from types import SimpleNamespace
 
 import pytest
 from qtpy.QtWidgets import QComboBox
-from stoner_measurement_xray.controller import XrayControllerEngine, XrayMotionMode
-from stoner_measurement_xray.controller.engine import XrayOperation
-from stoner_measurement_xray.instruments import SimulatedXrayDiffractometer, XrayOperationCancelled
-from stoner_measurement_xray.plugins.read import ReadDiffractometerCommand
-from stoner_measurement_xray.plugins.set_angle import SetDiffractometerCommand
-
 from stoner_measurement.plugins.base_plugin import BasePlugin
 from stoner_measurement.ui.widgets import SISpinBox
+from stoner_measurement_xray.controller import XrayControllerEngine, XrayMotionMode
+from stoner_measurement_xray.controller.engine import XrayOperation
+from stoner_measurement_xray.instruments import (
+    SimulatedXrayDiffractometer,
+    XrayOperationCancelled,
+)
+from stoner_measurement_xray.plugins.read import ReadDiffractometerCommand
+from stoner_measurement_xray.plugins.set_angle import SetDiffractometerCommand
 
 
 class _FakeXrayEngine:
@@ -63,7 +65,7 @@ def test_set_command_evaluates_angle_reconnects_and_uses_selected_axes(monkeypat
     command.axes = XrayMotionMode.TWO_THETA
     command.setpoint_expr = "centre + 2"
     engine.add_plugin("set_diffractometer", command)
-    engine._namespace["centre"] = 5.0  # noqa: SLF001
+    engine._namespace["centre"] = 5.0
 
     command.execute()
 
@@ -217,7 +219,7 @@ def test_stopping_waiting_command_cancels_its_pending_move(qapp, engine, monkeyp
     command.axes = XrayMotionMode.THETA
     engine.add_plugin("cancel_xray", command)
     monkeypatch.setattr(command, "_ensure_engine", lambda: controller)
-    stop = engine._thread._stop_event  # noqa: SLF001
+    stop = engine._thread._stop_event
     timer = threading.Timer(0.05, stop.set)
     timer.start()
     try:

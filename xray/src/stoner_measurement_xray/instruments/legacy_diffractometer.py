@@ -63,10 +63,9 @@ class LegacyXrayDiffractometer(XrayDiffractometer):
 
     def read_snapshot(self) -> XraySnapshot:
         """Read one atomic snapshot, with one flush-and-retry on framing failure."""
-        attempts = 2 if self.retry_snapshot_once else 1
-        last_error: Exception | None = None
+        retry = self.retry_snapshot_once
         with self._lock:
-            for attempt in range(attempts):
+            while True:
                 try:
                     self.transport.write(bytes([XrayOpcode.READ_SNAPSHOT]))
                     if self.pre_read_delay_s:
@@ -75,12 +74,11 @@ class LegacyXrayDiffractometer(XrayDiffractometer):
                     self._validate_plausibility(snapshot)
                     self._last_snapshot = snapshot
                     return snapshot
-                except (TimeoutError, XrayFrameLengthError, XrayBcdError) as exc:
-                    last_error = exc
-                    if attempt + 1 < attempts:
-                        self.transport.flush()
-            assert last_error is not None
-            raise last_error
+                except (TimeoutError, XrayFrameLengthError, XrayBcdError):
+                    if not retry:
+                        raise
+                    retry = False
+                    self.transport.flush()
 
     def step_theta(
         self,

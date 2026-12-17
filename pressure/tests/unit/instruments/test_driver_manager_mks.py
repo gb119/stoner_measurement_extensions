@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from stoner_measurement_pressure.instruments.mass_flow import MassFlowController
-
 from stoner_measurement.instruments import InstrumentDriverManager
+from stoner_measurement_pressure.instruments.mass_flow import MassFlowController
 
 
 class TestMKSDriverDiscovery:

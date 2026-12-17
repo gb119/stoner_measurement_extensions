@@ -5,7 +5,6 @@ import gc
 import pytest
 from qtpy.QtCore import QCoreApplication, QEvent
 from qtpy.QtWidgets import QMessageBox
-
 from stoner_measurement import resources
 from stoner_measurement.core.sequence_engine import SequenceEngine
 

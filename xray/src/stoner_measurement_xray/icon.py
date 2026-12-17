@@ -2,7 +2,6 @@
 
 from qtpy.QtCore import QPointF, QRectF, Qt
 from qtpy.QtGui import QColor, QIcon, QImage, QPainter, QPen, QPixmap
-
 from stoner_measurement.ui.theme import colour
 
 

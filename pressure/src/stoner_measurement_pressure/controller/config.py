@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-
 from stoner_measurement.config_utils import deep_merge, load_yaml_mapping
 from stoner_measurement.resources import bundled_resource_path, user_config_file
 

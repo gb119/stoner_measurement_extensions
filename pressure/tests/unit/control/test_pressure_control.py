@@ -76,7 +76,7 @@ def test_flow_snapshot_does_not_poll_or_publish_gauge_data(qapp, monkeypatch):
         assert not state.readings and not state.interlocks
         assert not snapshots
     finally:
-        engine._mfc_driver = None  # noqa: SLF001
+        engine._mfc_driver = None
         engine.shutdown()
 
 

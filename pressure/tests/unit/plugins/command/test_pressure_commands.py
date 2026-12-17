@@ -6,12 +6,13 @@ from types import SimpleNamespace
 
 import pytest
 from qtpy.QtWidgets import QLineEdit
-from stoner_measurement_pressure.plugins import set_flow
-from stoner_measurement_pressure.plugins.gauge_channel import PressureGaugeChannelCommand
-from stoner_measurement_pressure.plugins.set_flow import PressureSetFlowCommand
-
 from stoner_measurement.plugins.base_plugin import BasePlugin
 from stoner_measurement.ui.widgets import SISpinBox
+from stoner_measurement_pressure.plugins import set_flow
+from stoner_measurement_pressure.plugins.gauge_channel import (
+    PressureGaugeChannelCommand,
+)
+from stoner_measurement_pressure.plugins.set_flow import PressureSetFlowCommand
 
 
 class _FakePressureEngine:
@@ -48,7 +49,7 @@ def test_pressure_set_flow_executes_runtime_expressions(monkeypatch, qapp, engin
     command.setpoint_expr = "base_flow * 2"
     command.wait_expr = "False"
     engine.add_plugin("set_flow", command)
-    engine._namespace.update({"flow_channel": 2, "base_flow": 1.25})  # noqa: SLF001
+    engine._namespace.update({"flow_channel": 2, "base_flow": 1.25})
     command.execute()
     assert fake.flow_calls == [(2, 2.5)]
 
@@ -63,7 +64,7 @@ def test_pressure_gauge_channel_executes_runtime_expressions(monkeypatch, qapp, 
     command.channel_expr = "selected_channel"
     command.enabled_expr = "not should_disable"
     engine.add_plugin("set_gauge", command)
-    engine._namespace.update({"selected_channel": 3, "should_disable": False})  # noqa: SLF001
+    engine._namespace.update({"selected_channel": 3, "should_disable": False})
     command.execute()
     assert fake.gauge_calls == [(3, True)]
 
@@ -120,7 +121,7 @@ def test_flow_waits_until_actual_is_within_configured_tolerance(monkeypatch, qap
     command.setpoint_expr = "requested_flow"
     command.tolerance_expr = "flow_tolerance"
     engine.add_plugin("set_flow", command)
-    engine._namespace.update({"requested_flow": 5.0, "flow_tolerance": 0.1})  # noqa: SLF001
+    engine._namespace.update({"requested_flow": 5.0, "flow_tolerance": 0.1})
 
     command.execute()
 

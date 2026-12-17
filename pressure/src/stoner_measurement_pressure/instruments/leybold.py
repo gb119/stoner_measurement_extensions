@@ -7,6 +7,7 @@ from typing import ClassVar
 
 from stoner_measurement.instruments.errors import InstrumentError
 from stoner_measurement.instruments.transport.base import BaseTransport
+
 from stoner_measurement_pressure.instruments.leybold_protocol import (
     ACK,
     ENQ,

@@ -12,9 +12,9 @@ from qtpy.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-
 from stoner_measurement.core.plugin_outputs import PluginOutputs, ScalarOutput
 from stoner_measurement.plugins.monitor.base import MonitorPlugin
+
 from stoner_measurement_pressure.controller.engine import PressureControllerEngine
 from stoner_measurement_pressure.provider import PRESSURE_PROVIDER_ID, controller_for
 
@@ -135,7 +135,7 @@ class PressureMonitorPlugin(MonitorPlugin):
 
     def _refresh_catalogs(self) -> None:
         if self.sequence_engine is not None:
-            self.sequence_engine._rebuild_data_catalogs()  # noqa: SLF001
+            self.sequence_engine._rebuild_data_catalogs()
 
     def _ensure_connected(self) -> PressureControllerEngine:
         engine = self._engine()

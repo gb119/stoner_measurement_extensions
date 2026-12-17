@@ -12,7 +12,7 @@ on:
       core_ref:
         type: string
         required: true
-  workflow_dispatch:
+  workflow_dispatch:  # checkov:skip=CKV_GHA_7: Selects the core revision for compatibility testing.
     inputs:
       core_ref:
         description: Core branch, tag, or commit to build

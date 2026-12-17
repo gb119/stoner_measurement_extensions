@@ -12,7 +12,9 @@ from stoner_measurement_xray.instruments.contract import (
     XrayPositionError,
     XrayTravelLimitError,
 )
-from stoner_measurement_xray.instruments.legacy_diffractometer import LegacyXrayDiffractometer
+from stoner_measurement_xray.instruments.legacy_diffractometer import (
+    LegacyXrayDiffractometer,
+)
 from stoner_measurement_xray.instruments.protocol import (
     ControllerStatus,
     LegacyXrayProtocol,

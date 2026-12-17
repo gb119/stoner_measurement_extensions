@@ -6,9 +6,9 @@ import math
 from typing import Any
 
 from qtpy.QtWidgets import QFormLayout, QWidget
-
 from stoner_measurement.plugins.command.set_engine_state import SetEngineStateCommand
 from stoner_measurement.ui.widgets import SISpinBox
+
 from stoner_measurement_pressure.controller.engine import PressureControllerEngine
 from stoner_measurement_pressure.provider import PRESSURE_PROVIDER_ID, controller_for
 

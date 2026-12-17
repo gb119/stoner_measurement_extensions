@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from qtpy.QtWidgets import QComboBox, QFormLayout, QVBoxLayout, QWidget
-
 from stoner_measurement.core.plugin_outputs import PluginOutputs, ScalarOutput
+
 from stoner_measurement_xray.controller import (
     XrayControllerEngine,
     XrayMotionMode,

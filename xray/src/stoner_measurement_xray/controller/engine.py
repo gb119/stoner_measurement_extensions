@@ -11,8 +11,10 @@ from hmac import compare_digest
 from typing import TYPE_CHECKING
 
 from qtpy.QtCore import QObject
-
-from stoner_measurement.core.controller_lifecycle import controller_instance, release_controller
+from stoner_measurement.core.controller_lifecycle import (
+    controller_instance,
+    release_controller,
+)
 from stoner_measurement.core.controller_polling import (
     ControllerPoller,
     ControllerTimer,
@@ -22,6 +24,7 @@ from stoner_measurement.core.controller_polling import (
 )
 from stoner_measurement.instruments.transport import FtdiD2xxTransport
 from stoner_measurement.qt_compat import pyqtSlot
+
 from stoner_measurement_xray.controller.config import (
     load_xray_controller_config,
     save_xray_controller_config,
@@ -564,7 +567,7 @@ class XrayControllerEngine(QObject):
             except XrayOperationCancelled as exc:
                 ticket.error = exc
                 logger.info("%s cancelled.", label)
-            except Exception as exc:  # noqa: BLE001 - delivered to the Qt UI
+            except Exception as exc:
                 ticket.error = exc
                 logger.exception("%s failed", label)
                 self.publisher.operation_failed.emit(str(exc))

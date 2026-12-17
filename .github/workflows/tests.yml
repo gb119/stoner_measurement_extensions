@@ -12,7 +12,7 @@ on:
       core_ref:
         type: string
         required: true
-  workflow_dispatch:
+  workflow_dispatch:  # checkov:skip=CKV_GHA_7: Selects the core revision for compatibility testing.
     inputs:
       core_ref:
         description: Core branch, tag, or commit to test
@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.extension_ref || github.ref }}
+          ref: ${{ inputs.extension_ref || github.sha }}
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -62,24 +62,30 @@ jobs:
             python -m pip install --no-deps --target ".extension-smoke/$extension" \
               .extension-smoke/wheels/stoner_measurement-*.whl \
               .extension-smoke/dist/"$extension"/*.whl
-            python -I - "$extension" <<'PY'
+            COVERAGE_FILE=".extension-smoke/.coverage.$extension" python -I - "$extension" <<'PY'
           import importlib
           import importlib.metadata
           from pathlib import Path
           import sys
+          from coverage import Coverage
 
           name = sys.argv[1]
           target = Path(".extension-smoke", name).resolve()
           sys.path.insert(0, str(target))
-          for module_name in ("stoner_measurement", f"stoner_measurement_{name}"):
-              module = importlib.import_module(module_name)
-              if not Path(module.__file__).resolve().is_relative_to(target):
-                  raise RuntimeError(f"Expected a wheel install for {module_name}.")
-          providers = importlib.metadata.entry_points(group="stoner_measurement.controller_providers")
-          if sum(entry.name == f"stoner_measurement.{name}" for entry in providers) != 1:
-              raise RuntimeError(f"Expected exactly one provider for {name}.")
-          import pytest
-          raise SystemExit(pytest.main([f"{name}/tests"]))
+          extension_package = f"stoner_measurement_{name}"
+          coverage = Coverage(source=[extension_package])
+          with coverage.collect():
+              for module_name in ("stoner_measurement", extension_package):
+                  module = importlib.import_module(module_name)
+                  if not Path(module.__file__).resolve().is_relative_to(target):
+                      raise RuntimeError(f"Expected a wheel install for {module_name}.")
+              providers = importlib.metadata.entry_points(group="stoner_measurement.controller_providers")
+              if sum(entry.name == f"stoner_measurement.{name}" for entry in providers) != 1:
+                  raise RuntimeError(f"Expected exactly one provider for {name}.")
+              import pytest
+              result = pytest.main([f"{name}/tests"])
+          coverage.save()
+          raise SystemExit(result)
           PY
             python -I - "$extension" <<'PY'
           from pathlib import Path
@@ -93,14 +99,28 @@ jobs:
           done
           python -m pip install --no-deps --target .extension-smoke/pressure \
             .extension-smoke/dist/xray/*.whl
-          python -I - <<'PY'
+          COVERAGE_FILE=.extension-smoke/.coverage.launcher python -I - <<'PY'
           from pathlib import Path
           import sys
+          from coverage import Coverage
 
           sys.path.insert(0, str(Path(".extension-smoke/pressure").resolve()))
-          import pytest
-          raise SystemExit(pytest.main(["pressure/tests/integration", "-k", "can_share_the_launcher"]))
+          coverage = Coverage(source=["stoner_measurement_pressure", "stoner_measurement_xray"])
+          with coverage.collect():
+              import pytest
+              result = pytest.main(["pressure/tests/integration", "-k", "can_share_the_launcher"])
+          coverage.save()
+          raise SystemExit(result)
           PY
+      - name: Upload extension coverage data
+        if: inputs.extension_ref == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-coverage-data-${{ matrix.qt }}
+          path: .extension-smoke/.coverage.*
+          include-hidden-files: true
+          if-no-files-found: error
+
       - name: Upload wheels, source archives and guides
         if: matrix.qt == 'pyqt6'
         uses: actions/upload-artifact@v4
@@ -113,3 +133,43 @@ jobs:
             .extension-smoke/xray-docs/
           include-hidden-files: true
           if-no-files-found: error
+
+  coverage:
+    if: inputs.extension_ref == ''
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: extension-coverage-data-*
+          path: coverage-data
+      - name: Combine coverage from both Qt bindings
+        run: |
+          python -m pip install coverage
+          python -m coverage combine coverage-data/extension-coverage-data-*
+          python -m coverage xml
+      - name: Upload merged coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-coverage-report
+          path: coverage.xml
+          if-no-files-found: error
+      - name: Upload coverage to Codacy
+        if: github.event_name != 'pull_request'
+        env:
+          CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+        run: |
+          if [[ -z "$CODACY_PROJECT_TOKEN" ]]; then
+            echo "::warning::Set CODACY_PROJECT_TOKEN to the extensions repository's Codacy API token."
+            exit 0
+          fi
+          curl --fail --silent --show-error --location https://coverage.codacy.com/get.sh \
+            --output "$RUNNER_TEMP/codacy-coverage.sh"
+          bash "$RUNNER_TEMP/codacy-coverage.sh" report --commit-uuid "$GITHUB_SHA" -r coverage.xml

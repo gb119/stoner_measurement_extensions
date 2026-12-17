@@ -1,0 +1,10 @@
+[run]
+relative_files = True
+
+[paths]
+pressure =
+    pressure/src/stoner_measurement_pressure
+    .extension-smoke/*/stoner_measurement_pressure
+xray =
+    xray/src/stoner_measurement_xray
+    .extension-smoke/*/stoner_measurement_xray

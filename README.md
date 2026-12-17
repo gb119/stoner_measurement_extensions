@@ -1,12 +1,32 @@
 # Stoner Measurement controller extensions
 
+[![Run Tests][tests-badge]][tests-workflow]
+[![Codacy grade][codacy-badge]][codacy-dashboard]
+
+[tests-badge]: https://github.com/gb119/stoner_measurement_extensions/actions/workflows/tests.yml/badge.svg
+[tests-workflow]: https://github.com/gb119/stoner_measurement_extensions/actions/workflows/tests.yml
+[codacy-badge]: https://app.codacy.com/project/badge/Grade/24485207cd474d73bd5af52feaa0d705
+[codacy-dashboard]: https://app.codacy.com/gh/gb119/stoner_measurement_extensions/dashboard
+
+
 This repository contains independently installable controller extensions for
 [Stoner Measurement](https://github.com/gb119/stoner_measurement).
 
-| Project | Conda package | Minimum core version |
-| --- | --- | --- |
-| [Pressure and mass flow](pressure/README.md) | `stoner_measurement_pressure` | `0.10.0rc1` |
-| [X-ray diffractometer](xray/README.md) | `stoner_measurement_xray` | `0.10.0rc1` |
+| Project | Conda package | Minimum core version | PyPI | Conda |
+| --- | --- | --- | --- | --- |
+| [Pressure and mass flow](pressure/README.md) | `stoner_measurement_pressure` | `0.10.0rc1` | [![Pressure PyPI version][pressure-pypi-badge]][pressure-pypi] | [![Pressure Conda version][pressure-conda-badge]][pressure-conda] |
+| [X-ray diffractometer](xray/README.md) | `stoner_measurement_xray` | `0.10.0rc1` | [![X-ray PyPI version][xray-pypi-badge]][xray-pypi] | [![X-ray Conda version][xray-conda-badge]][xray-conda] |
+
+The PyPI and Conda badges will display versions after the first package releases.
+
+[pressure-pypi-badge]: https://img.shields.io/pypi/v/stoner-measurement-pressure?label=PyPI
+[pressure-pypi]: https://pypi.org/project/stoner-measurement-pressure/
+[pressure-conda-badge]: https://img.shields.io/conda/v/phygbu/stoner_measurement_pressure?label=Conda
+[pressure-conda]: https://anaconda.org/phygbu/stoner_measurement_pressure
+[xray-pypi-badge]: https://img.shields.io/pypi/v/stoner-measurement-xray?label=PyPI
+[xray-pypi]: https://pypi.org/project/stoner-measurement-xray/
+[xray-conda-badge]: https://img.shields.io/conda/v/phygbu/stoner_measurement_xray?label=Conda
+[xray-conda]: https://anaconda.org/phygbu/stoner_measurement_xray
 
 ## Conda packages
 

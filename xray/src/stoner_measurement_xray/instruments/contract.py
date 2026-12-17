@@ -10,6 +10,7 @@ from enum import Enum
 
 from stoner_measurement.instruments.base_instrument import BaseInstrument
 from stoner_measurement.instruments.errors import InstrumentError
+
 from stoner_measurement_xray.instruments.protocol import XraySnapshot
 
 

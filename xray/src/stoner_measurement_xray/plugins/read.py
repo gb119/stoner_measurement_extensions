@@ -6,6 +6,7 @@ import math
 
 from stoner_measurement.core.plugin_outputs import PluginOutputs, ScalarOutput
 from stoner_measurement.plugins.command.base import CommandPlugin
+
 from stoner_measurement_xray.controller import XrayControllerEngine
 from stoner_measurement_xray.plugins.shared import controller_for
 from stoner_measurement_xray.provider import XRAY_PROVIDER_ID

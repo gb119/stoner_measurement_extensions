@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from stoner_measurement.instruments.protocol.scpi import ScpiProtocol
 from stoner_measurement.instruments.transport.null_transport import NullTransport
+
 from stoner_measurement_pressure.instruments.mass_flow import (
     MassFlowController,
     MassFlowControllerCapabilities,

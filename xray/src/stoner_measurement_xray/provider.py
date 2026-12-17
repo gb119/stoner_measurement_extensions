@@ -6,6 +6,7 @@ from stoner_measurement.core.builtin_controller_adapter import (
     subscribe_controller_notice,
 )
 from stoner_measurement.core.controller_providers import ControllerProvider
+
 from stoner_measurement_xray.icon import make_xray_icon
 
 XRAY_PROVIDER_ID = "stoner_measurement.xray"

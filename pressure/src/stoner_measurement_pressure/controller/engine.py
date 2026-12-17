@@ -9,8 +9,10 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from qtpy.QtCore import QObject
-
-from stoner_measurement.core.controller_lifecycle import controller_instance, release_controller
+from stoner_measurement.core.controller_lifecycle import (
+    controller_instance,
+    release_controller,
+)
 from stoner_measurement.core.controller_polling import (
     ControllerPoller,
     ControllerTimer,
@@ -18,7 +20,10 @@ from stoner_measurement.core.controller_polling import (
     controller_action,
     coordinated_read,
 )
-from stoner_measurement.instruments.addressing import parse_ethernet_address, parse_serial_address
+from stoner_measurement.instruments.addressing import (
+    parse_ethernet_address,
+    parse_serial_address,
+)
 from stoner_measurement.instruments.driver_manager import InstrumentDriverManager
 from stoner_measurement.instruments.protocol import ScpiProtocol
 from stoner_measurement.instruments.transport import (
@@ -28,6 +33,7 @@ from stoner_measurement.instruments.transport import (
     SerialTransport,
 )
 from stoner_measurement.qt_compat import pyqtSlot
+
 from stoner_measurement_pressure.controller.config import (
     load_pressure_controller_config,
     save_pressure_controller_config,
@@ -38,9 +44,14 @@ from stoner_measurement_pressure.controller.types import (
     PressureEngineState,
     PressureEngineStatus,
 )
-from stoner_measurement_pressure.instruments.leybold_protocol import LeyboldCenterProtocol
+from stoner_measurement_pressure.instruments.leybold_protocol import (
+    LeyboldCenterProtocol,
+)
 from stoner_measurement_pressure.instruments.mass_flow import MassFlowController
-from stoner_measurement_pressure.instruments.mks_protocol import MKSPR4000Protocol, MKSPSRProtocol
+from stoner_measurement_pressure.instruments.mks_protocol import (
+    MKSPR4000Protocol,
+    MKSPSRProtocol,
+)
 from stoner_measurement_pressure.instruments.pressure import (
     PressureGaugeController,
     PressureReading,
@@ -143,8 +154,7 @@ class PressureControllerEngine(QObject):
             )
             self._set_status(self._derive_status())
             if self._polling_rate_hz > 0.0:
-                if self._polling_rate_hz > 0.0:
-                    self._timer.start()
+                self._timer.start()
         logger.info(
             "PressureControllerEngine: connected pressure controller %s", type(driver).__name__
         )
@@ -177,8 +187,7 @@ class PressureControllerEngine(QObject):
             )
             self._set_status(self._derive_status())
             if self._polling_rate_hz > 0.0:
-                if self._polling_rate_hz > 0.0:
-                    self._timer.start()
+                self._timer.start()
         logger.info(
             "PressureControllerEngine: connected mass flow controller %s", type(driver).__name__
         )
@@ -188,7 +197,7 @@ class PressureControllerEngine(QObject):
         """Instantiate and connect a pressure controller from identifiers."""
         try:
             driver_cls = self._resolve_pressure_driver_class(driver_name)
-            capabilities = driver_cls._CAPABILITIES  # noqa: SLF001
+            capabilities = driver_cls._CAPABILITIES
             if capabilities.analogue_only:
                 message = (
                     f"Driver {driver_name!r} requires external analogue I/O callbacks "
@@ -494,8 +503,8 @@ class PressureControllerEngine(QObject):
                 return None
             try:
                 state = self._build_state()
-            except Exception as exc:
-                logger.exception("PressureControllerEngine: read-state error (%s): %s", type(exc).__name__, exc)
+            except Exception:
+                logger.exception("PressureControllerEngine: read-state error")
                 self._set_status(PressureEngineStatus.ERROR)
                 return None
             self._set_status(self._derive_status(polling=True))
@@ -583,7 +592,8 @@ class PressureControllerEngine(QObject):
         if driver_cls is None:
             raise ValueError(f"Unknown pressure driver: {driver_name!r}")
         if not issubclass(driver_cls, PressureGaugeController):
-            raise ValueError(f"Driver {driver_name!r} is not a pressure-controller driver")
+            # The supplied driver name is a string with an incompatible value.
+            raise ValueError(f"Driver {driver_name!r} is not a pressure-controller driver")  # noqa: TRY004
         return driver_cls
 
     def _resolve_mfc_driver_class(self, driver_name: str) -> type[MassFlowController]:
@@ -593,7 +603,8 @@ class PressureControllerEngine(QObject):
         if driver_cls is None:
             raise ValueError(f"Unknown mass-flow driver: {driver_name!r}")
         if not issubclass(driver_cls, MassFlowController):
-            raise ValueError(f"Driver {driver_name!r} is not a mass-flow-controller driver")
+            # The supplied driver name is a string with an incompatible value.
+            raise ValueError(f"Driver {driver_name!r} is not a mass-flow-controller driver")  # noqa: TRY004
         return driver_cls
 
     def _build_transport(self, transport_name: str, address: str) -> BaseTransport:

@@ -5,10 +5,10 @@ from __future__ import annotations
 import math
 
 from qtpy.QtWidgets import QFormLayout, QWidget
-
 from stoner_measurement.plugins.state_scan.base import StateScanPlugin
 from stoner_measurement.scan import SteppedScanGenerator
 from stoner_measurement.ui.widgets import TimeIntervalSpinBox
+
 from stoner_measurement_xray.plugins.shared import (
     XrayDiffractometerPluginMixin,
 )
