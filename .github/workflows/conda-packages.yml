@@ -40,17 +40,17 @@ jobs:
       QT_QPA_PLATFORM: offscreen
       QT_QPA_FONTDIR: C:\Windows\Fonts
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.extension_ref || github.ref }}
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: gb119/stoner_measurement
           ref: ${{ inputs.core_ref || 'main' }}
           path: core_checkout
           persist-credentials: false
-      - uses: conda-incubator/setup-miniconda@fc2d68f6413eb2d87b895e92f8584b5b94a10167
+      - uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
         with:
           miniforge-version: latest
           conda-build-version: "*"
@@ -76,7 +76,7 @@ jobs:
           conda run --no-capture-output --prefix .conda-smoke python -m pytest \
             xray/tests/integration -k legacy_scan
       - name: Upload Conda channel
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: conda-controller-extensions-${{ matrix.qt }}
           path: conda-dist/

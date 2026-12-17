@@ -30,26 +30,23 @@ jobs:
       matrix:
         qt: [pyqt5, pyqt6]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.extension_ref || github.sha }}
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: gb119/stoner_measurement
           ref: ${{ inputs.core_ref || 'main' }}
           path: core_checkout
           persist-credentials: false
-      - uses: conda-incubator/setup-miniconda@fc2d68f6413eb2d87b895e92f8584b5b94a10167
+      - uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
         with:
           miniforge-version: latest
-          activate-environment: ""
-          auto-activate: false
+          activate-environment: stoner_measurement
+          environment-file: core_checkout/environment-${{ matrix.qt }}.yml
           channels: phygbu,conda-forge,defaults
           channel-priority: flexible
-      - name: Create test environment
-        shell: bash -el {0}
-        run: conda env create --name stoner_measurement --file "core_checkout/environment-${{ matrix.qt }}.yml"
       - name: Verify wheels and guides
         shell: bash -el {0}
         env:
@@ -58,7 +55,6 @@ jobs:
           QT_QPA_PLATFORM: offscreen
           QT_QPA_FONTDIR: C:\Windows\Fonts
         run: |
-          conda activate stoner_measurement
           python -m pip install build
           python -m pip wheel --no-deps --wheel-dir .extension-smoke/wheels ./core_checkout
           for extension in pressure xray; do
@@ -118,7 +114,7 @@ jobs:
           PY
       - name: Upload extension coverage data
         if: inputs.extension_ref == ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: extension-coverage-data-${{ matrix.qt }}
           path: .extension-smoke/.coverage.*
@@ -127,7 +123,7 @@ jobs:
 
       - name: Upload wheels, source archives and guides
         if: matrix.qt == 'pyqt6'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: controller-extensions
           path: |
@@ -143,14 +139,14 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: extension-coverage-data-*
           path: coverage-data
@@ -160,7 +156,7 @@ jobs:
           python -m coverage combine coverage-data/extension-coverage-data-*
           python -m coverage xml
       - name: Upload merged coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: extension-coverage-report
           path: coverage.xml

@@ -41,15 +41,15 @@ jobs:
       core_commit: ${{ steps.tag.outputs.core_commit }}
       version: ${{ steps.tag.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: gb119/stoner_measurement
           ref: ${{ inputs.core_ref }}
@@ -98,11 +98,11 @@ jobs:
     env:
       PACKAGE: stoner_measurement_${{ inputs.extension }}-${{ needs.validate.outputs.version }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: controller-extensions
           path: packages
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
       - name: Check the selected wheel and source archive
@@ -130,11 +130,11 @@ jobs:
     env:
       PACKAGE: stoner_measurement_${{ inputs.extension }}-${{ needs.validate.outputs.version }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: conda-controller-extensions-pyqt6
           path: packages
-      - uses: conda-incubator/setup-miniconda@fc2d68f6413eb2d87b895e92f8584b5b94a10167
+      - uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
         with:
           miniforge-version: latest
           activate-environment: conda-publish
