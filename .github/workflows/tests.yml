@@ -43,10 +43,13 @@ jobs:
       - uses: conda-incubator/setup-miniconda@fc2d68f6413eb2d87b895e92f8584b5b94a10167
         with:
           miniforge-version: latest
-          activate-environment: stoner_measurement
-          environment-file: core_checkout/environment-${{ matrix.qt }}.yml
+          activate-environment: ""
+          auto-activate: false
           channels: phygbu,conda-forge,defaults
           channel-priority: flexible
+      - name: Create test environment
+        shell: bash -el {0}
+        run: conda env create --name stoner_measurement --file "core_checkout/environment-${{ matrix.qt }}.yml"
       - name: Verify wheels and guides
         shell: bash -el {0}
         env:
@@ -55,6 +58,7 @@ jobs:
           QT_QPA_PLATFORM: offscreen
           QT_QPA_FONTDIR: C:\Windows\Fonts
         run: |
+          conda activate stoner_measurement
           python -m pip install build
           python -m pip wheel --no-deps --wheel-dir .extension-smoke/wheels ./core_checkout
           for extension in pressure xray; do
