@@ -1,0 +1,47 @@
+{% set version = "0.1.0" %}
+{% set python_min = "3.13" %}
+
+package:
+  name: stoner_measurement_xray
+  version: {{ version }}
+
+source:
+  path: ..
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - setuptools >=77
+  run:
+    - python >={{ python_min }}
+    - stoner_measurement >=0.10.0rc1
+
+test:
+  requires:
+    - python {{ python_min }}
+  imports:
+    - stoner_measurement_xray.provider
+    - stoner_measurement_xray.controller
+    - stoner_measurement_xray.instruments
+  commands:
+    - >-
+      python -c "from importlib.metadata import distribution;
+      from importlib.resources import files;
+      entries = distribution('stoner-measurement-xray').entry_points;
+      assert {e.name for e in entries if e.group == 'stoner_measurement.plugins'} ==
+      {'xray_diffractometer_scan', 'set_diffractometer', 'read_diffractometer'};
+      assert next(e for e in entries if e.group == 'stoner_measurement.controller_providers').load().provider_id
+      == 'stoner_measurement.xray';
+      assert files('stoner_measurement_xray').joinpath('xray_controller.yaml').is_file()"
+
+about:
+  home: https://github.com/gb119/stoner_measurement_extensions
+  license: MIT
+  license_file: LICENSE
+  summary: X-ray diffractometer controller extension for Stoner Measurement

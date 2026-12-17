@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stoner-measurement-pressure"
+version = "0.1.0"
+description = "Pressure gauge and mass-flow controller extension for Stoner Measurement"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["stoner_measurement>=0.10.0rc1"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "pytest-qt>=4.4"]
+docs = ["sphinx>=8.0"]
+
+[project.entry-points."stoner_measurement.controller_providers"]
+"stoner_measurement.pressure" = "stoner_measurement_pressure.provider:PRESSURE_PROVIDER"
+
+[project.entry-points."stoner_measurement.plugins"]
+pressure_monitor = "stoner_measurement_pressure.plugins.monitor:PressureMonitorPlugin"
+pressure_set_flow = "stoner_measurement_pressure.plugins.set_flow:PressureSetFlowCommand"
+pressure_gauge_channel = "stoner_measurement_pressure.plugins.gauge_channel:PressureGaugeChannelCommand"
+
+[project.entry-points."stoner_measurement.instruments"]
+LeyboldCenterThree = "stoner_measurement_pressure.instruments.leybold:LeyboldCenterThree"
+LeyboldDisplayThree = "stoner_measurement_pressure.instruments.leybold:LeyboldDisplayThree"
+MKSPR4000BS = "stoner_measurement_pressure.instruments.mks:MKSPR4000BS"
+MKSPSR1A = "stoner_measurement_pressure.instruments.mks:MKSPSR1A"
+MKSPSR4A = "stoner_measurement_pressure.instruments.mks:MKSPSR4A"
+mks_pr4000b_s = "stoner_measurement_pressure.instruments.mks:MKSPR4000BS"
+mks_psr1a = "stoner_measurement_pressure.instruments.mks:MKSPSR1A"
+mks_psr4a = "stoner_measurement_pressure.instruments.mks:MKSPSR4A"
+SimulatedPressureGaugeController = "stoner_measurement_pressure.instruments.simulated:SimulatedPressureGaugeController"
+SimulatedMassFlowController = "stoner_measurement_pressure.instruments.simulated:SimulatedMassFlowController"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"

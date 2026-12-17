@@ -1,0 +1,153 @@
+name: Publish a controller extension
+
+on:
+  workflow_dispatch:
+    inputs:
+      extension:
+        description: Extension to publish
+        type: choice
+        options: [pressure, xray]
+        required: true
+      tag:
+        description: Extension release tag, such as pressure-v0.1.0
+        type: string
+        required: true
+      core_ref:
+        description: Compatible core branch, tag, or commit to test
+        type: string
+        default: main
+        required: true
+      registry:
+        description: Destination for the verified packages
+        type: choice
+        options: [both, pypi, anaconda]
+        default: both
+      anaconda_owner:
+        description: Anaconda.org account or organisation
+        type: string
+        default: phygbu
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ inputs.extension }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.tag.outputs.commit }}
+      core_commit: ${{ steps.tag.outputs.core_commit }}
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v4
+        with:
+          repository: gb119/stoner_measurement
+          ref: ${{ inputs.core_ref }}
+          path: core_checkout
+          persist-credentials: false
+      - name: Verify release metadata and resolve the tag
+        id: tag
+        env:
+          EXTENSION: ${{ inputs.extension }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          git check-ref-format "refs/tags/$RELEASE_TAG"
+          commit="$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")"
+          git merge-base --is-ancestor "$commit" HEAD
+          git checkout --detach "$commit"
+          version="$(python -c 'import sys, tomllib; from pathlib import Path; print(tomllib.loads((Path(sys.argv[1]) / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"])' "$EXTENSION")"
+          if [[ "$RELEASE_TAG" != "$EXTENSION-v$version" ]]; then
+            echo "The tag must match the extension and package version ($EXTENSION-v$version)." >&2
+            exit 1
+          fi
+          if ! grep -Fqx "{% set version = \"$version\" %}" "$EXTENSION/conda-recipe/meta.yaml"; then
+            echo 'The Conda recipe version must match the Python package version.' >&2
+            exit 1
+          fi
+          core_commit="$(git -C core_checkout rev-parse HEAD)"
+          printf 'commit=%s\ncore_commit=%s\nversion=%s\n' "$commit" "$core_commit" "$version" >> "$GITHUB_OUTPUT"
+
+  verify-python:
+    needs: validate
+    uses: ./.github/workflows/tests.yml
+    with:
+      extension_ref: ${{ needs.validate.outputs.commit }}
+      core_ref: ${{ needs.validate.outputs.core_commit }}
+
+  verify-conda:
+    needs: validate
+    uses: ./.github/workflows/conda-packages.yml
+    with:
+      extension_ref: ${{ needs.validate.outputs.commit }}
+      core_ref: ${{ needs.validate.outputs.core_commit }}
+
+  publish-pypi:
+    if: inputs.registry != 'anaconda'
+    needs: [validate, verify-python, verify-conda]
+    runs-on: ubuntu-latest
+    env:
+      PACKAGE: stoner_measurement_${{ inputs.extension }}-${{ needs.validate.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: controller-extensions
+          path: packages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Check the selected wheel and source archive
+        run: |
+          mapfile -t wheels < <(find packages -type f -name "$PACKAGE-*.whl")
+          mapfile -t sources < <(find packages -type f -name "$PACKAGE.tar.gz")
+          [[ ${#wheels[@]} -eq 1 && ${#sources[@]} -eq 1 ]]
+          mkdir dist
+          cp "${wheels[0]}" "${sources[0]}" dist/
+          python -m pip install twine
+          python -m twine check --strict dist/*
+      - name: Publish to PyPI
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
+        run: python -m twine upload --repository pypi --non-interactive dist/*
+
+  publish-conda:
+    if: inputs.registry != 'pypi'
+    needs: [validate, verify-python, verify-conda]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    env:
+      PACKAGE: stoner_measurement_${{ inputs.extension }}-${{ needs.validate.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: conda-controller-extensions-pyqt6
+          path: packages
+      - uses: conda-incubator/setup-miniconda@fc2d68f6413eb2d87b895e92f8584b5b94a10167
+        with:
+          miniforge-version: latest
+          activate-environment: conda-publish
+          channels: conda-forge
+      - name: Select the verified Conda package
+        run: |
+          mapfile -t archives < <(find packages -type f -name "$PACKAGE-*.conda")
+          [[ ${#archives[@]} -eq 1 ]]
+          mkdir dist
+          cp "${archives[0]}" dist/
+          conda install --yes anaconda-client
+      - name: Publish to Anaconda.org
+        env:
+          ANACONDA_API_TOKEN: ${{ secrets.ANACONDA }}
+          ANACONDA_OWNER: ${{ inputs.anaconda_owner }}
+        run: anaconda upload --user="$ANACONDA_OWNER" --label main dist/*.conda

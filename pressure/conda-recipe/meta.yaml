@@ -1,0 +1,47 @@
+{% set version = "0.1.0" %}
+{% set python_min = "3.13" %}
+
+package:
+  name: stoner_measurement_pressure
+  version: {{ version }}
+
+source:
+  path: ..
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - setuptools >=77
+  run:
+    - python >={{ python_min }}
+    - stoner_measurement >=0.10.0rc1
+
+test:
+  requires:
+    - python {{ python_min }}
+  imports:
+    - stoner_measurement_pressure.provider
+    - stoner_measurement_pressure.controller
+    - stoner_measurement_pressure.instruments.leybold
+    - stoner_measurement_pressure.instruments.mks
+    - stoner_measurement_pressure.instruments.simulated
+  commands:
+    - >-
+      python -c "from importlib.metadata import distribution;
+      entries = distribution('stoner-measurement-pressure').entry_points;
+      assert {e.name for e in entries if e.group == 'stoner_measurement.plugins'} ==
+      {'pressure_monitor', 'pressure_set_flow', 'pressure_gauge_channel'};
+      assert next(e for e in entries if e.group == 'stoner_measurement.controller_providers').load().provider_id
+      == 'stoner_measurement.pressure'"
+
+about:
+  home: https://github.com/gb119/stoner_measurement_extensions
+  license: MIT
+  license_file: LICENSE
+  summary: Pressure and mass-flow controller extension for Stoner Measurement

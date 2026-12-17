@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stoner-measurement-xray"
+version = "0.1.0"
+description = "X-ray diffractometer controller and sequence plugins for Stoner Measurement"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["stoner_measurement>=0.10.0rc1"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "pytest-qt>=4.4"]
+docs = ["sphinx>=8.0"]
+
+[project.entry-points."stoner_measurement.controller_providers"]
+"stoner_measurement.xray" = "stoner_measurement_xray.provider:XRAY_PROVIDER"
+
+[project.entry-points."stoner_measurement.plugins"]
+xray_diffractometer_scan = "stoner_measurement_xray.plugins.scan:XrayDiffractometerScanPlugin"
+set_diffractometer = "stoner_measurement_xray.plugins.set_angle:SetDiffractometerCommand"
+read_diffractometer = "stoner_measurement_xray.plugins.read:ReadDiffractometerCommand"
+
+[project.entry-points."stoner_measurement.instruments"]
+LegacyXrayDiffractometer = "stoner_measurement_xray.instruments:LegacyXrayDiffractometer"
+SimulatedXrayDiffractometer = "stoner_measurement_xray.instruments:SimulatedXrayDiffractometer"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+stoner_measurement_xray = ["xray_controller.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"

@@ -1,0 +1,115 @@
+name: Test installed controller extensions
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      extension_ref:
+        type: string
+        required: true
+      core_ref:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      core_ref:
+        description: Core branch, tag, or commit to test
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        qt: [pyqt5, pyqt6]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.extension_ref || github.ref }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: gb119/stoner_measurement
+          ref: ${{ inputs.core_ref || 'main' }}
+          path: core_checkout
+          persist-credentials: false
+      - uses: conda-incubator/setup-miniconda@fc2d68f6413eb2d87b895e92f8584b5b94a10167
+        with:
+          miniforge-version: latest
+          activate-environment: stoner_measurement
+          environment-file: core_checkout/environment-${{ matrix.qt }}.yml
+          channels: phygbu,conda-forge,defaults
+          channel-priority: flexible
+      - name: Verify wheels and guides
+        shell: bash -el {0}
+        env:
+          QT_API: ${{ matrix.qt }}
+          PYTEST_QT_API: ${{ matrix.qt }}
+          QT_QPA_PLATFORM: offscreen
+          QT_QPA_FONTDIR: C:\Windows\Fonts
+        run: |
+          python -m pip install build
+          python -m pip wheel --no-deps --wheel-dir .extension-smoke/wheels ./core_checkout
+          for extension in pressure xray; do
+            python -m build --outdir ".extension-smoke/dist/$extension" "$extension"
+            python -m pip install --no-deps --target ".extension-smoke/$extension" \
+              .extension-smoke/wheels/stoner_measurement-*.whl \
+              .extension-smoke/dist/"$extension"/*.whl
+            python -I - "$extension" <<'PY'
+          import importlib
+          import importlib.metadata
+          from pathlib import Path
+          import sys
+
+          name = sys.argv[1]
+          target = Path(".extension-smoke", name).resolve()
+          sys.path.insert(0, str(target))
+          for module_name in ("stoner_measurement", f"stoner_measurement_{name}"):
+              module = importlib.import_module(module_name)
+              if not Path(module.__file__).resolve().is_relative_to(target):
+                  raise RuntimeError(f"Expected a wheel install for {module_name}.")
+          providers = importlib.metadata.entry_points(group="stoner_measurement.controller_providers")
+          if sum(entry.name == f"stoner_measurement.{name}" for entry in providers) != 1:
+              raise RuntimeError(f"Expected exactly one provider for {name}.")
+          import pytest
+          raise SystemExit(pytest.main([f"{name}/tests"]))
+          PY
+            python -I - "$extension" <<'PY'
+          from pathlib import Path
+          import sys
+
+          name = sys.argv[1]
+          sys.path.insert(0, str(Path(".extension-smoke", name).resolve()))
+          from sphinx.cmd.build import main
+          raise SystemExit(main(["-W", "-b", "html", f"{name}/docs", f".extension-smoke/{name}-docs"]))
+          PY
+          done
+          python -m pip install --no-deps --target .extension-smoke/pressure \
+            .extension-smoke/dist/xray/*.whl
+          python -I - <<'PY'
+          from pathlib import Path
+          import sys
+
+          sys.path.insert(0, str(Path(".extension-smoke/pressure").resolve()))
+          import pytest
+          raise SystemExit(pytest.main(["pressure/tests/integration", "-k", "can_share_the_launcher"]))
+          PY
+      - name: Upload wheels, source archives and guides
+        if: matrix.qt == 'pyqt6'
+        uses: actions/upload-artifact@v4
+        with:
+          name: controller-extensions
+          path: |
+            .extension-smoke/dist/*/*.whl
+            .extension-smoke/dist/*/*.tar.gz
+            .extension-smoke/pressure-docs/
+            .extension-smoke/xray-docs/
+          include-hidden-files: true
+          if-no-files-found: error
