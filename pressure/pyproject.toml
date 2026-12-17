@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stoner-measurement-pressure"
-version = "0.1.0"
+version = "0.1.0b1"
 description = "Pressure gauge and mass-flow controller extension for Stoner Measurement"
 readme = "README.md"
 requires-python = ">=3.12"
