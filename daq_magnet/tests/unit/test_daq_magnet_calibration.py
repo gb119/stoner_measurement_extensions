@@ -242,15 +242,24 @@ def test_output_scale_inverts_table_and_polynomial_without_clipping():
         folded.validate_inverse((-1, 1))
 
 
+@pytest.mark.parametrize("use_fixed_output", [False, True])
+@pytest.mark.parametrize(("readback_samples", "readback_rate"), [(1, 5000), (100, 5000), (80, 4000)])
 def test_ni_tasks_keep_raw_volts_and_use_resolved_output_clock(
-    ni_profile, max_resources, monkeypatch
+    ni_profile, max_resources, monkeypatch, use_fixed_output, readback_samples, readback_rate
 ):
+    ni_profile["readback_samples"] = readback_samples
+    ni_profile["readback_sample_rate"] = readback_rate
+    if use_fixed_output:
+        ni_profile["fixed_output"] = {
+            "task": "Supply", "task_channel": "Other output", "voltage": 5.0, "limits": [0.0, 5.0]
+        }
     profile = max_resources.resolve(MagnetProfile.from_settings(ni_profile))
     inputs = []
     outputs = []
     clocks = []
     started = []
     transfers = []
+    read_requests = []
 
     class Task:
         def __init__(self):
@@ -259,7 +268,7 @@ def test_ni_tasks_keep_raw_volts_and_use_resolved_output_clock(
             )
             self.ao_channels = SimpleNamespace(add_ao_voltage_chan=self.configure_output)
             self.timing = SimpleNamespace(
-                cfg_samp_clk_timing=lambda *_, **options: clocks.append(options)
+                cfg_samp_clk_timing=lambda rate, **options: clocks.append((rate, options))
             )
             self.out_stream = SimpleNamespace()
             self.in_stream = SimpleNamespace(avail_samp_per_chan=2)
@@ -289,10 +298,20 @@ def test_ni_tasks_keep_raw_volts_and_use_resolved_output_clock(
 
         def write(self, values, *, auto_start, timeout):
             assert not auto_start and timeout > 0
-            transfers.extend(values)
+            transfers.append(values)
 
-        def read(self, count, *, timeout):
-            assert count == 2 and timeout > 0
+        def read(self, count=None, *, timeout):
+            read_requests.append((count, timeout))
+            if count is None:
+                return [0.4, 0.8, 0.4, 0.6]
+            if count == readback_samples:
+                return [
+                    [0.0] * (count - 1) + [0.4],
+                    [0.0] * (count // 2) + [0.8] * (count // 2),
+                    [0.4] * count,
+                    [0.6] * count,
+                ]
+            assert count == 2
             return [[0.0, 0.4], [0.0, 0.8], [0.0, 0.4], [0.0, 0.6]]
 
         def wait_until_done(self, *, timeout):
@@ -309,12 +328,20 @@ def test_ni_tasks_keep_raw_volts_and_use_resolved_output_clock(
     backend.open()
     try:
         assert not transfers
+        before = backend.read()
         volts = np.array([profile.command_voltage(0), profile.command_voltage(0.4)])
         [(index, _timestamp, readback)] = backend.waveform(volts, Event())
+        after = backend.read()
     finally:
         backend.close()
     assert index == 0
-    assert transfers == pytest.approx([0, 0.8])
+    [transfer] = transfers
+    expected_outputs = [("Dev1/ao0", {"min_val": -4.0, "max_val": 4.0})]
+    if use_fixed_output:
+        np.testing.assert_allclose(transfer, [[0, 0.8], [5, 5]])
+        expected_outputs.append(("Dev1/ao1", {"min_val": 0.0, "max_val": 5.0}))
+    else:
+        assert transfer == pytest.approx([0, 0.8])
     assert readback[1].tolist() == pytest.approx([0.4, 0.8, 0.4, 0.6])
     assert inputs[1] == (
         "Dev2/ai2",
@@ -324,6 +351,50 @@ def test_ni_tasks_keep_raw_volts_and_use_resolved_output_clock(
             "terminal_config": "differential",
         },
     )
-    assert outputs == [("Dev1/ao0", {"min_val": -4.0, "max_val": 4.0})]
+    assert outputs == expected_outputs
     assert started == ["AI", "AO"]
-    assert clocks[1]["source"] == "/Dev1/ao/SampleClock"
+    waveform_clocks = [
+        (100.0, {"sample_mode": "finite", "samps_per_chan": 2}),
+        (100.0, {"sample_mode": "finite", "samps_per_chan": 2, "source": "/Dev1/ao/SampleClock"}),
+    ]
+    if readback_samples > 1:
+        idle_clock = (readback_rate, {"sample_mode": "finite", "samps_per_chan": readback_samples})
+        assert clocks == [idle_clock, *waveform_clocks, idle_clock]
+        assert read_requests == [(readback_samples, 0.22), (2, 0.2), (readback_samples, 0.22)]
+        assert before == after == pytest.approx((0.4, 0.4, 0.4, 0.6))
+    else:
+        assert clocks == waveform_clocks
+        assert read_requests == [(None, 0.2), (2, 0.2), (None, 0.2)]
+        assert before == after == pytest.approx((0.4, 0.8, 0.4, 0.6))
+
+
+@pytest.mark.parametrize(
+    ("channel", "message"),
+    [("dev1/AO0", "distinct AO channels"), ("Dev2/ao1", "same DAQ device")],
+)
+def test_fixed_channel_is_checked_against_resolved_programming_channel(
+    ni_profile, max_resources, channel, message
+):
+    ni_profile["fixed_output"] = {"channel": channel, "voltage": 5.0}
+    with pytest.raises(ValueError, match=message):
+        max_resources.resolve(MagnetProfile.from_settings(ni_profile))
+
+
+@pytest.mark.parametrize("voltage", [5.01, float("nan"), float("inf")])
+def test_fixed_voltage_must_be_in_range_before_resolving_max(ni_profile, voltage):
+    ni_profile["fixed_output"] = {"channel": "Dev1/ao1", "voltage": voltage}
+    with pytest.raises(ValueError, match="Fixed output voltage must be within"):
+        MagnetProfile.from_settings(ni_profile)
+
+
+@pytest.mark.parametrize(
+    ("settings", "message"),
+    [
+        ({"readback_sample_rate": 0}, "sample rate must be positive"),
+        ({"readback_samples": 0}, "samples must be between"),
+        ({"readback_samples": 100, "readback_sample_rate": 50}, "burst must take at most"),
+    ],
+)
+def test_invalid_field_readback_timing_is_rejected(settings, message):
+    with pytest.raises(ValueError, match=message):
+        MagnetProfile.from_settings(settings)

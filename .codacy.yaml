@@ -5,24 +5,29 @@ engines:
       - "pressure/tests/**"
       - "xray/tests/**"
       - "daq_magnet/tests/**"
+      - "motor/tests/**"
   # Test doubles and scenarios follow the core project's complexity policy.
   prospector:
     exclude_paths:
       - "pressure/tests/**"
       - "xray/tests/**"
       - "daq_magnet/tests/**"
+      - "motor/tests/**"
   metric:
     exclude_paths:
       - "pressure/tests/**"
       - "xray/tests/**"
       - "daq_magnet/tests/**"
+      - "motor/tests/**"
   pylintpython3:
     exclude_paths:
       - "pressure/tests/**"
       - "xray/tests/**"
       - "daq_magnet/tests/**"
+      - "motor/tests/**"
   opengrep:
     exclude_paths:
       - "pressure/tests/**"
       - "xray/tests/**"
       - "daq_magnet/tests/**"
+      - "motor/tests/**"

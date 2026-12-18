@@ -61,6 +61,9 @@ jobs:
           if [[ -f daq_magnet/pyproject.toml ]]; then
             extensions+=(daq_magnet)
           fi
+          if [[ -f motor/pyproject.toml ]]; then
+            extensions+=(motor)
+          fi
           for extension in "${extensions[@]}"; do
             python -m build --outdir ".extension-smoke/dist/$extension" "$extension"
             python -m pip install --no-deps --target ".extension-smoke/$extension" \
@@ -126,6 +129,16 @@ jobs:
           sys.path.insert(0, str(Path(".extension-smoke/pressure").resolve()))
           import pytest
           raise SystemExit(pytest.main(["daq_magnet/tests/integration/test_daq_magnet_preferences.py"]))
+          PY
+          fi
+          if [[ -f motor/pyproject.toml ]]; then
+            python -I - <<'PY'
+          from pathlib import Path
+          import sys
+
+          sys.path.insert(0, str(Path(".extension-smoke/pressure").resolve()))
+          import pytest
+          raise SystemExit(pytest.main(["motor/tests/integration/test_provider_workflow.py"]))
           PY
           fi
       - name: Upload extension coverage data

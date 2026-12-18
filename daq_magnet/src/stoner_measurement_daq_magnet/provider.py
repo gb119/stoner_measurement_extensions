@@ -6,50 +6,29 @@ from stoner_measurement.core.controller_providers import (
     ControllerStatus,
 )
 
+from stoner_measurement_daq_magnet.icon import make_daq_magnet_icon
+
 DAQ_MAGNET_PROVIDER_ID = "stoner_measurement.daq_magnet"
 DEFAULT_DAQ_MAGNET_INSTANCE = "daq_magnet"
 
 
 def _create_service(settings):
     from stoner_measurement_daq_magnet.engine import DaqMagnetService
-    from stoner_measurement_daq_magnet.instruments.profile import MagnetProfile
 
-    return DaqMagnetService(MagnetProfile.from_settings(settings))
+    return DaqMagnetService.from_settings(settings)
 
 
-def _create_panel(service, _context):
+def _create_panel(service, context):
     from stoner_measurement_daq_magnet.panel import DaqMagnetPanel
 
-    return DaqMagnetPanel(service)
-
-
-def _edit_settings(label, settings, parent):
-    from qtpy.QtWidgets import QDialog
-
-    from stoner_measurement_daq_magnet.settings import DaqMagnetSettingsDialog
-
-    dialog = DaqMagnetSettingsDialog(label, settings, parent=parent)
-    try:
-        if dialog.exec() == QDialog.DialogCode.Accepted:
-            return dialog.label, dialog.settings
-        return None
-    finally:
-        dialog.deleteLater()
-
-
-def _enablement(settings):
-    if settings.get("backend", "simulated") == "simulated":
-        return True, "Uses the simulator."
-    if settings.get("commissioned") is True:
-        return True, "Uses the configured NI-DAQmx channels."
-    return False, "Confirm the hardware profile is commissioned in Configure before enabling."
+    return DaqMagnetPanel(service, save_settings=context.save_settings)
 
 
 def _status(service):
     state = service.state
     return ControllerStatus(
         state.connection,
-        can_connect=state.connection == "disconnected",
+        can_connect=service.can_connect,
         can_disconnect=state.connection == "connected",
     )
 
@@ -74,6 +53,8 @@ DAQ_MAGNET_PROVIDER = ControllerProvider(
     create_service=_create_service,
     create_panel=_create_panel,
     toolbar=True,
+    toolbar_icon=make_daq_magnet_icon,
+    background_panel=True,
     status=_status,
     subscribe=_subscribe,
     is_safe=lambda service: service.is_safe,
@@ -84,7 +65,6 @@ DAQ_MAGNET_PROVIDER = ControllerProvider(
     configuration=ControllerConfiguration(
         instance_id=DEFAULT_DAQ_MAGNET_INSTANCE,
         default_settings={"backend": "simulated"},
-        edit=_edit_settings,
-        enablement=_enablement,
+        fixed_label=True,
     ),
 )

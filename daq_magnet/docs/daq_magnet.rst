@@ -16,6 +16,29 @@ Save Preferences and restart Stoner. Open the
 **DAQ magnet** panel from **Engines** or its toolbar button. The simulator
 allocates no NI tasks.
 
+Use **Connection** to select the backend, set the calibration revision and
+polling interval, and connect or disconnect. **Connect** uses the current edits
+for that session. Use **Save Settings** on **Connection** to keep the settings
+for the next launch. The polling interval sets how often **Control** refreshes
+its readbacks. The service caps the idle wait between backend reads at half
+the maximum sample age. Set **Field readback sample rate** and **Field readback
+samples** under **Configuration → Limits**. The defaults of 5 kHz and 100
+samples give a 20 ms average, one 50 Hz mains cycle. Use one sample for an
+on-demand read or choose a clocked burst of up to one second.
+
+Idle and settling reads average the field sensor input in DAQ volts before
+calibration, or the current input when the field is estimated from coil current.
+Programming feedback uses the latest sample in the burst. During generation,
+readbacks and output share the **Waveform sample rate** for sample-by-sample
+sweep timing.
+
+Use **Control** for live readback, **Ramp and Hold**, **Stop Ramp**,
+**Verify Output** and **Make Safe**. The **Chart** shows field, demand,
+programming feedback and available supply readbacks. Select a duration, toggle
+series in the legend or clear the visible history. Enable **Write data to Trace**
+to record to a named trace in Stoner Measurement. Closing or hiding the panel
+keeps the service and recording running.
+
 Select the instance in each step's settings. **DAQ Set Field** can wait for settling.
 **DAQ Field Scan** starts children only after a fresh settled reading. Its
 explicit skip option records recoverable timeouts under ``skipped_points``.
@@ -41,17 +64,34 @@ timing.
 Hardware profile and commissioning
 ----------------------------------
 
-Choose **Configure…** on the DAQ magnet row in **Preferences → Features** and
-select **NI-DAQmx**. The editor discovers physical channels, global virtual
-channels, saved NI MAX tasks and scales. Use **Refresh NI MAX** after making
-changes in MAX.
+Select **NI-DAQmx** on the **Connection** tab of the controller panel. The
+editor discovers physical channels, global virtual channels, saved NI MAX tasks
+and scales. Open **Configuration → Channels** and use **Refresh NI MAX** after
+making changes in MAX. Disconnect before changing the hardware profile.
 
 In **Channels**, select the programming output and a separate programming
 voltage readback. Select a field input for a Hall sensor or other magnetometer.
 The optional supply current and voltage inputs report telemetry in A and V.
 A calibrated current readback can supply a labelled field estimate using either
-the **NI MAX supply-to-field scale** in **Limits** or the manual coil-current
+the NI MAX **Supply-to-field scale** in **Limits** or the manual coil-current
 conversion.
+
+For a supply with separate current and voltage programming inputs, select
+**Supply current** on **Connection**. In **Configuration → Channels →
+Programming output**, select the current programming channel and choose a
+second DAQ channel under **Fixed output** for the supply's voltage limit. Enter
+its value and range in raw DAQ volts. The editor starts with a 5 V setpoint,
+and selecting **None** omits the second output from future tasks. Use two distinct outputs on
+the same DAQ device.
+
+Connecting reads back the existing supply state. The fixed voltage is applied
+from the first sample of each field operation and shares the programming
+output's sample clock. A **Make Safe** ramp also uses the configured fixed
+voltage. **Verify Output** checks the main programming feedback.
+During commissioning, measure the fixed output through a ramp, after completion
+and Stop, and between ramps. Output retention after a finite task depends on the
+DAQ device. See the `NI stopped-task behaviour note
+<https://knowledge.ni.com/KnowledgeArticleDetails?id=kA00Z000000g05ZSAQ&l=en-GB>`_.
 
 For each analogue signal, choose a physical channel, a global virtual channel,
 or an individual voltage channel from a MAX saved task. Stoner reads the MAX
@@ -72,22 +112,22 @@ available. Use an identity manual gain and offset with a named AI scale.
 
 Enter the field limits, safe field, ramp and sample rates, and settling and
 feedback limits for the rig. The optional **AI sample clock** selects a verified
-clock route. Set the calibration revision and confirm commissioning on the
-**General** tab after verifying the physical setup. You can save the settings
-while commissioning is pending and enable the feature after confirmation.
+clock route. Set the calibration revision and confirm commissioning on
+**Connection** after verifying the physical setup. You can save a profile
+while commissioning is pending. Connecting requires the commissioning checkbox.
 
 On Stop, the worker aborts the task and verifies the resulting held voltage.
 An uncertain output blocks further moves until **Verify Output** succeeds.
 Commission completion, Stop, Make Safe, disconnect and recovery on the actual
 supply with its independent hardware protection. Measure time to task abort
-and time to confirmed output separately. Stopped AO behaviour depends on the
-device. See the `NI stopped-task behaviour note
-<https://knowledge.ni.com/KnowledgeArticleDetails?id=kA00Z000000g05ZSAQ&l=en-US>`_.
+and time to confirmed output separately.
 
-The **Reversal** tab configures an optional reversing unit using physical
-digital lines. It requires position feedback, hardware permission and calibrated
-coil current. Set the switching current and confirmation timeout. For separate
-pulse directions, also select the negative output and set the pulse duration.
+On **Reversal**, tick **Use a unipolar supply with a reversing unit** to edit
+its settings. Select a polarity output, hardware permission input and polarity
+position input. Each level checkbox becomes available once its line is
+selected. The reversing unit also requires calibrated coil current. Set the
+switching current and confirmation timeout. For separate pulse directions,
+select the negative output and set the pulse duration.
 The service checks
 zero programming output, field, current and permission before switching.
 Bench-test the reversing unit and its interlocks before enabling it.

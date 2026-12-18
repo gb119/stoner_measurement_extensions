@@ -17,6 +17,7 @@ This repository contains independently installable controller extensions for
 | [Pressure and mass flow](pressure/README.md) | `stoner_measurement_pressure` | `0.10.0rc1` | [![Pressure PyPI version][pressure-pypi-badge]][pressure-pypi] | [![Pressure Conda version][pressure-conda-badge]][pressure-conda] |
 | [X-ray diffractometer](xray/README.md) | `stoner_measurement_xray` | `0.10.0rc1` | [![X-ray PyPI version][xray-pypi-badge]][xray-pypi] | [![X-ray Conda version][xray-conda-badge]][xray-conda] |
 | [DAQ magnet control](daq_magnet/README.md) | `stoner_measurement_daq_magnet` | `0.10.0rc2` | | |
+| [Motor control](motor/README.md) | `stoner_measurement_motor` | `0.10.0rc2` | | |
 
 The PyPI and Conda badges will display versions after the first package releases.
 
@@ -39,6 +40,7 @@ $channel = ([Uri](Resolve-Path -LiteralPath conda-dist).Path).AbsoluteUri
 conda install -n stoner_measurement -c $channel stoner_measurement_pressure
 conda install -n stoner_measurement -c $channel stoner_measurement_xray
 conda install -n stoner_measurement -c $channel stoner_measurement_daq_magnet
+conda install -n stoner_measurement -c $channel stoner_measurement_motor
 ```
 
 CI builds core and the extension recipes, checks their metadata, and runs simulated workflows in a
@@ -54,6 +56,7 @@ From the collection root, install the desired extension into the same environmen
 conda run -n stoner_measurement python -m pip install ./pressure
 conda run -n stoner_measurement python -m pip install ./xray
 conda run -n stoner_measurement python -m pip install ./daq_magnet
+conda run -n stoner_measurement python -m pip install ./motor
 ```
 
 When testing a core version that has yet to be published, install both from their local checkouts in

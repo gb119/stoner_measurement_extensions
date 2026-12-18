@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import logging
 from bisect import bisect_left, bisect_right
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from concurrent.futures import Future
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
+from functools import partial
+from math import isfinite
 from operator import attrgetter
 from queue import Empty, Queue
 from threading import Condition, Event, Lock, Thread
@@ -35,6 +37,25 @@ from stoner_measurement_daq_magnet.instruments.profile import (
 )
 
 logger = logging.getLogger(__name__)
+DEFAULT_POLLING_INTERVAL = 0.1
+
+
+def _read_configuration(settings):
+    """Validate a profile while allowing it to be saved before commissioning."""
+    profile = MagnetProfile.from_settings({**settings, "commissioned": True})
+    interval = float(settings.get("polling_interval", DEFAULT_POLLING_INTERVAL))
+    if not isfinite(interval) or interval <= 0:
+        raise ValueError("Polling interval must be positive and finite.")
+    message = ""
+    if profile.backend == "nidaqmx" and settings.get("commissioned") is not True:
+        message = "Confirm the hardware profile has been commissioned before connecting."
+    return profile, interval, message
+
+
+def _make_backend(profile: MagnetProfile) -> DaqMagnetBackend:
+    if profile.backend == "nidaqmx":
+        return NidaqmxMagnetBackend(profile)
+    return SimulatedMagnetBackend(profile)
 
 
 class FieldOperationState(StrEnum):
@@ -180,16 +201,19 @@ class DaqMagnetService:
         backend: DaqMagnetBackend | None = None,
         *,
         reservations: DaqReservations = DAQ_RESERVATIONS,
+        settings: Mapping | None = None,
+        polling_interval: float = DEFAULT_POLLING_INTERVAL,
+        configuration_error: str = "",
     ) -> None:
         self.profile = profile
-        backend_type = (
-            NidaqmxMagnetBackend if profile.backend == "nidaqmx" else SimulatedMagnetBackend
-        )
-        self._backend = backend if backend is not None else backend_type(profile)
-        self._resolve_profile = profile.needs_resolution
+        self._configured_profile = profile
+        self._settings = dict(settings or {})
+        self._polling_interval = polling_interval
+        self._configuration_error = configuration_error
+        self._backend = backend if backend is not None else _make_backend(profile)
         self._reservations = reservations
         self._lease = None
-        self._state = DaqMagnetState()
+        self._state = DaqMagnetState(message=configuration_error)
         self._polarity = 1
         self._held_voltage: float | None = None
         self.publisher = DaqMagnetPublisher()
@@ -197,8 +221,40 @@ class DaqMagnetService:
         self._jobs: Queue = Queue()
         self._closed = False
         self._active: FieldOperation | None = None
-        self._thread = Thread(target=self._worker, name=f"DAQ magnet {profile.output}", daemon=True)
+        self._thread = Thread(target=self._worker, name="DAQ magnet", daemon=True)
         self._thread.start()
+
+    @classmethod
+    def from_settings(cls, settings: Mapping) -> DaqMagnetService:
+        """Keep saved settings editable even when they cannot open hardware."""
+        try:
+            profile, interval, message = _read_configuration(settings)
+        except (KeyError, TypeError, ValueError) as error:
+            profile = MagnetProfile.from_settings({})
+            interval, message = DEFAULT_POLLING_INTERVAL, str(error)
+        return cls(
+            profile, settings=settings, polling_interval=interval, configuration_error=message
+        )
+
+    @property
+    def settings(self) -> dict:
+        """Return the configured profile settings before resolving NI MAX resources."""
+        return dict(self._settings)
+
+    @property
+    def polling_interval(self) -> float:
+        """Return the requested interval between idle backend reads, in seconds."""
+        return self._polling_interval
+
+    @property
+    def can_configure(self) -> bool:
+        """Return whether the service can change its hardware profile."""
+        return self.state.connection in {"disconnected", "error"} and self._lease is None
+
+    @property
+    def can_connect(self) -> bool:
+        """Return whether the saved configuration is ready to connect."""
+        return self.can_configure and not self._configuration_error
 
     @property
     def state(self) -> DaqMagnetState:
@@ -233,7 +289,8 @@ class DaqMagnetService:
     def _worker(self) -> None:
         while True:
             try:
-                job = self._jobs.get(timeout=min(0.1, self.profile.max_sample_age / 2))
+                interval = min(self._polling_interval, self.profile.max_sample_age / 2)
+                job = self._jobs.get(timeout=interval)
             except Empty:
                 self._poll()
                 continue
@@ -263,14 +320,39 @@ class DaqMagnetService:
         """Request passive connection; no field output is written at startup."""
         return self._submit(self._connect)
 
+    def configure(self, settings: Mapping, *, connect: bool = False) -> Future:
+        """Apply panel settings on the worker, optionally connecting after validation."""
+        return self._submit(partial(self._configure, dict(settings), connect=connect))
+
+    def _configure(self, settings: dict, *, connect: bool) -> None:
+        profile, interval, message = _read_configuration(settings)
+        if connect and message:
+            raise ValueError(message)
+        profile_changed = profile != self._configured_profile
+        changed = profile_changed or message != self._configuration_error
+        if changed and not self.can_configure:
+            raise RuntimeError("Disconnect the DAQ magnet before changing its hardware profile.")
+        if profile_changed:
+            self._backend = _make_backend(profile)
+            self._configured_profile = self.profile = profile
+        self._settings = settings
+        self._polling_interval = interval
+        self._configuration_error = message
+        if self.can_configure and (changed or self.state.connection == "error"):
+            self._publish(connection="disconnected", sample=None, phase=None, message=message)
+        if connect:
+            self._connect()
+
     def _connect(self) -> None:
         if self.state.connection == "connected":
             return
+        if self._configuration_error:
+            raise RuntimeError(self._configuration_error)
         if self._lease is not None:
             raise RuntimeError("Recover and verify the existing DAQ output before reconnecting.")
         self._publish(connection="connecting", message="")
         try:
-            if self._resolve_profile:
+            if self._configured_profile.needs_resolution:
                 self.profile = self._backend.resolve_profile()
             self._lease = self._reservations.acquire(
                 f"DAQ magnet {self.profile.output}", magnet_resources(self.profile)

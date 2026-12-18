@@ -69,6 +69,9 @@ jobs:
           if [[ -f daq_magnet/pyproject.toml ]]; then
             extensions+=(daq_magnet)
           fi
+          if [[ -f motor/pyproject.toml ]]; then
+            extensions+=(motor)
+          fi
           for extension in "${extensions[@]}"; do
             conda build "$extension/conda-recipe" -c "$channel" \
               --no-anaconda-upload --package-format 2 --output-folder conda-dist
@@ -84,6 +87,9 @@ jobs:
             xray/tests/integration -k legacy_scan
           if [[ -f daq_magnet/pyproject.toml ]]; then
             conda run --no-capture-output --prefix .conda-smoke python -m pytest daq_magnet/tests
+          fi
+          if [[ -f motor/pyproject.toml ]]; then
+            conda run --no-capture-output --prefix .conda-smoke python -m pytest motor/tests/integration
           fi
       - name: Upload Conda channel
         uses: actions/upload-artifact@v6

@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77", "docutils>=0.22"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stoner-measurement-motor"
+version = "0.1.0b2"
+description = "Motor position controller and sequence plugins for Stoner Measurement"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["stoner_measurement>=0.10.0rc2"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "pytest-qt>=4.4"]
+docs = ["sphinx>=8.0"]
+
+[project.entry-points."stoner_measurement.controller_providers"]
+"stoner_measurement.motor" = "stoner_measurement_motor.provider:MOTOR_PROVIDER"
+
+[project.entry-points."stoner_measurement.user_guides"]
+"stoner_measurement.motor" = "stoner_measurement_motor:GUIDE_TITLE"
+
+[project.entry-points."stoner_measurement.plugins"]
+set_position = "stoner_measurement_motor.plugins.set_position:SetPositionCommand"
+motor_controller_scan = "stoner_measurement_motor.plugins.scan:MotorControllerScanPlugin"
+motor_controller_sweep = "stoner_measurement_motor.plugins.sweep:MotorControllerSweepPlugin"
+motor_angle_monitor = "stoner_measurement_motor.plugins.monitor:MotorAngleMonitorPlugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+stoner_measurement_motor = ["motor_controller.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"

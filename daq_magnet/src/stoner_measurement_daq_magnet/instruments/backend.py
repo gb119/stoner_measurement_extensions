@@ -47,7 +47,7 @@ class DaqMagnetBackend(Protocol):
     def waveform(
         self, volts: np.ndarray, cancelled: Event
     ) -> Iterator[tuple[int, float, np.ndarray]]:
-        """Generate the demand waveform and yield synchronised readback batches."""
+        """Generate the demand and any fixed output with synchronised readback."""
         ...
 
 
@@ -56,6 +56,8 @@ def magnet_resources(profile: MagnetProfile) -> tuple[DaqResource, ...]:
     output = DaqResource.physical(profile.output)
     inputs = tuple(DaqResource.physical(item.channel) for item in profile.inputs)
     resources = {output, *inputs, DaqResource(output.device, "timing", "ao")}
+    if profile.fixed_output is not None:
+        resources.add(DaqResource.physical(profile.fixed_output.source.name))
     resources.update(DaqResource(item.device, "timing", "ai") for item in inputs)
     clock = profile.sample_clock or f"/{profile.output.split('/')[0]}/ao/SampleClock"
     resources.add(DaqResource.route(clock))
@@ -72,6 +74,7 @@ class SimulatedMagnetBackend:
     def __init__(self, profile: MagnetProfile) -> None:
         self.profile = profile
         self.command = profile.voltage_offset
+        self.fixed_output_voltage: float | None = None
         self.permitted = True
         self.polarity = 1
         self.field_offset = 0.0
@@ -115,6 +118,8 @@ class SimulatedMagnetBackend:
     ) -> Iterator[tuple[int, float, np.ndarray]]:
         """Generate at the configured rate regardless of sequence child execution."""
         rate = self.profile.sample_rate
+        fixed = self.profile.fixed_output
+        fixed_voltage = fixed.voltage if fixed is not None else None
         started = monotonic()
         for index, command in enumerate(volts):
             deadline = started + index / rate
@@ -125,6 +130,7 @@ class SimulatedMagnetBackend:
             if cancelled.is_set():
                 raise RunCancelled("Field generation cancelled.")
             self.command = float(command)
+            self.fixed_output_voltage = fixed_voltage
             yield index, started, np.asarray([self.read()], dtype=float)
 
 
@@ -209,11 +215,16 @@ def resolve_magnet_profile(profile, system, task_factory, scale_factory) -> Magn
         supply_field = channels.scale(profile.supply_field_scale_name)
         if supply_field and supply_field.output_unit != "T":
             raise ValueError("The NI supply field scale must convert supply amps or volts to T.")
+        fixed = profile.fixed_output
+        if fixed is not None:
+            physical, _attached, _terminal = channels.resolve(fixed.source, "ao")
+            fixed = replace(fixed, source=replace(fixed.source, name=physical))
         resolved = replace(
             profile,
             output=output,
             output_scale=channels.scale(profile.output_source.scale, attached),
             supply_field_scale=supply_field,
+            fixed_output=fixed,
             feedback=channels.input(profile.feedback, "V"),
             field=channels.input(profile.field, "T"),
             current=channels.input(profile.current, "A"),
@@ -260,7 +271,7 @@ class NidaqmxMagnetBackend:
                 digital = stack.enter_context(self._ni.Task())
                 digital.di_channels.add_di_chan(self.profile.reversal.permission)
                 digital.di_channels.add_di_chan(self.profile.reversal.position)
-            self._input, self._digital_input = self._new_input(), digital
+            self._input, self._digital_input = self._new_input(readback=True), digital
             self._stack = stack.pop_all()
 
     def close(self) -> None:
@@ -276,7 +287,7 @@ class NidaqmxMagnetBackend:
             self._input.close()
             self._input = None
 
-    def _new_input(self):
+    def _new_input(self, *, readback=False):
         with ExitStack() as stack:
             task = stack.enter_context(self._ni.Task())
             for item in self.profile.inputs:
@@ -287,14 +298,40 @@ class NidaqmxMagnetBackend:
                     max_val=item.limits[1],
                     terminal_config=getattr(self._constants.TerminalConfiguration, terminal),
                 )
+            if readback and self.profile.readback_samples > 1:
+                task.timing.cfg_samp_clk_timing(
+                    self.profile.readback_sample_rate,
+                    sample_mode=self._constants.AcquisitionType.FINITE,
+                    samps_per_chan=self.profile.readback_samples,
+                )
             stack.pop_all()
         return task
 
     def read(self) -> tuple[float, ...]:
+        """Average the field input over a finite burst and retain the latest feedback."""
         if self._input is None:
-            self._input = self._new_input()
-        values = self._input.read(timeout=0.2)
-        return tuple(float(value) for value in np.atleast_1d(values))
+            self._input = self._new_input(readback=True)
+        count = self.profile.readback_samples
+        if count == 1:
+            values = self._input.read(timeout=0.2)
+            return tuple(float(value) for value in np.atleast_1d(values))
+        try:
+            values = self._input.read(count, timeout=self.profile.readback_duration + 0.2)
+        except Exception:
+            self._close_input()
+            raise
+        inputs = self.profile.inputs
+        rows = np.asarray(values, dtype=float).reshape(len(inputs), count)
+        field_input = self.profile.field or self.profile.current
+        assert field_input is not None
+        index = inputs.index(field_input)
+        field_volts = rows[index]
+        low, high = field_input.limits
+        if not np.all((low < field_volts) & (field_volts < high)):
+            raise ValueError(f"Input {field_input.channel} returned an invalid or saturated value.")
+        latest = rows[:, -1].copy()
+        latest[index] = field_volts.mean()
+        return tuple(float(value) for value in latest)
 
     def contacts(self) -> tuple[bool, int]:
         reversal = self.profile.reversal
@@ -341,10 +378,15 @@ class NidaqmxMagnetBackend:
         """Arm field acquisition before starting the AO sample clock."""
         self._close_input()
         profile = self.profile
+        fixed = profile.fixed_output
         with self._new_input() as inputs, self._ni.Task() as output:
             output.ao_channels.add_ao_voltage_chan(
                 profile.output, min_val=profile.output_limits[0], max_val=profile.output_limits[1]
             )
+            if fixed is not None:
+                output.ao_channels.add_ao_voltage_chan(
+                    fixed.source.name, min_val=fixed.limits[0], max_val=fixed.limits[1]
+                )
             clock = profile.sample_clock or f"/{profile.output.split('/')[0]}/ao/SampleClock"
             mode = self._constants.AcquisitionType.FINITE
             count = len(volts)
@@ -360,7 +402,10 @@ class NidaqmxMagnetBackend:
             output.out_stream.regen_mode = self._constants.RegenerationMode.DONT_ALLOW_REGENERATION
             inputs.control(self._constants.TaskMode.TASK_COMMIT)
             output.control(self._constants.TaskMode.TASK_COMMIT)
-            output.write(volts.tolist(), auto_start=False, timeout=0.2)
+            samples = volts.tolist()
+            if fixed is not None:
+                samples = [samples, [fixed.voltage] * count]
+            output.write(samples, auto_start=False, timeout=0.2)
             complete = False
             try:
                 if cancelled.is_set():

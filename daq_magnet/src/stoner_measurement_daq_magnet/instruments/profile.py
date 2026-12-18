@@ -10,6 +10,12 @@ import numpy as np
 
 from stoner_measurement_daq_magnet.instruments.scale import MagnetScale
 
+DEFAULT_FIXED_OUTPUT_LIMITS = (-5.0, 5.0)
+DEFAULT_READBACK_SAMPLE_RATE = 5_000.0
+DEFAULT_READBACK_SAMPLES = 100
+MAX_READBACK_SAMPLES = 1_000_000
+MAX_READBACK_DURATION = 1.0
+
 
 def _range(value, name: str) -> tuple[float, float]:
     low, high = (float(item) for item in value)
@@ -61,6 +67,34 @@ class VoltageSource:
     def needs_resolution(self) -> bool:
         """Return whether connection must consult NI MAX metadata."""
         return bool(self.global_channel or self.task or self.scale)
+
+
+@dataclass(frozen=True)
+class FixedVoltageOutput:
+    """An additional analogue output programmed in raw DAQ volts."""
+
+    source: VoltageSource
+    voltage: float
+    limits: tuple[float, float]
+
+    @classmethod
+    def from_settings(cls, settings: Mapping) -> FixedVoltageOutput:
+        """Load a single AO channel and its fixed voltage and bounds."""
+        if not isinstance(settings, Mapping) or "voltage" not in settings:
+            raise ValueError("Select a fixed output channel and enter its voltage.")
+        return cls(
+            VoltageSource.from_settings(settings, "ao"),
+            float(settings["voltage"]),
+            _range(settings.get("limits", DEFAULT_FIXED_OUTPUT_LIMITS), "Fixed DAQ output range"),
+        )
+
+    def validate(self) -> None:
+        """Check that the channel can be programmed with the requested raw voltage."""
+        if self.source.scale:
+            raise ValueError("The fixed output voltage must be specified in raw DAQ volts.")
+        low, high = _range(self.limits, "Fixed DAQ output range")
+        if not low <= self.voltage <= high:
+            raise ValueError("Fixed output voltage must be within its DAQ voltage range.")
 
 
 @dataclass(frozen=True)
@@ -130,6 +164,8 @@ class Reversal:
 
     @classmethod
     def from_settings(cls, settings: Mapping) -> Reversal:
+        if not all(settings.get(key) for key in ("output", "permission", "position")):
+            raise ValueError("Reversal requires a polarity output, permission input and position input.")
         reversal = cls(
             _channel(settings["output"], "port"),
             _channel(settings["permission"], "port"),
@@ -212,6 +248,9 @@ class MagnetProfile:
     supply_field_scale: MagnetScale | None = None
     has_voltage_calibration: bool = True
     has_field_calibration: bool = True
+    fixed_output: FixedVoltageOutput | None = None
+    readback_sample_rate: float = DEFAULT_READBACK_SAMPLE_RATE
+    readback_samples: int = DEFAULT_READBACK_SAMPLES
 
     @classmethod
     def from_settings(cls, settings: Mapping) -> MagnetProfile:
@@ -247,6 +286,7 @@ class MagnetProfile:
         voltage = settings.get("voltage")
         current_scale = settings.get("tesla_per_amp")
         reversal = settings.get("reversal")
+        fixed_output = settings.get("fixed_output")
         output = VoltageSource.from_settings(settings.get("output", f"{device}/ao0"), "ao")
         supply_field_scale = str(settings.get("supply_field_scale", "")).strip()
         profile = cls(
@@ -279,6 +319,11 @@ class MagnetProfile:
             has_voltage_calibration=backend == "simulated"
             or {"volts_per_unit", "voltage_offset"} <= settings.keys(),
             has_field_calibration=backend == "simulated" or "units_per_tesla" in settings,
+            fixed_output=(
+                FixedVoltageOutput.from_settings(fixed_output) if fixed_output is not None else None
+            ),
+            readback_sample_rate=float(settings.get("readback_sample_rate", DEFAULT_READBACK_SAMPLE_RATE)),
+            readback_samples=int(settings.get("readback_samples", DEFAULT_READBACK_SAMPLES)),
         )
         if backend == "simulated" and profile.needs_resolution:
             raise ValueError("Named DAQmx resources and scales require the nidaqmx backend.")
@@ -295,10 +340,16 @@ class MagnetProfile:
         )
 
     @property
+    def readback_duration(self) -> float:
+        """Return the nominal duration of a clocked readback burst in seconds."""
+        return self.readback_samples / self.readback_sample_rate if self.readback_samples > 1 else 0.0
+
+    @property
     def needs_resolution(self) -> bool:
         """Return whether named DAQmx resources need resolving on connect."""
         return bool(
             (self.output_source and self.output_source.needs_resolution)
+            or (self.fixed_output and self.fixed_output.source.needs_resolution)
             or self.supply_field_scale_name
             or any(item.source and item.source.needs_resolution for item in self.inputs)
         )
@@ -329,13 +380,18 @@ class MagnetProfile:
             or not 2 <= self.max_samples <= 1_000_000
         ):
             raise ValueError("Invalid DAQ rate, settling parameters or buffer size.")
+        self._validate_readback_timing()
         self._validate_readback()
+        if self.fixed_output is not None:
+            self.fixed_output.validate()
         if allow_unresolved and self.needs_resolution:
             return
         if len({item.channel.casefold() for item in self.inputs}) != len(self.inputs):
             raise ValueError("DAQ magnet input channels must be distinct.")
         if self.output.casefold() in {item.channel.casefold() for item in self.inputs}:
             raise ValueError("Programming output and analogue inputs must use distinct channels.")
+        if self.fixed_output is not None:
+            self._validate_fixed_channel(self.fixed_output)
         self._validate_calibration()
         if self.reversal and self.command_voltage(
             max(self.field_limits, key=abs)
@@ -343,6 +399,22 @@ class MagnetProfile:
             raise ValueError("Unipolar reversal requires positive output scaling.")
         for value in (*self.field_limits, self.safe_field):
             self.command_voltage(value)
+
+    def _validate_fixed_channel(self, fixed: FixedVoltageOutput) -> None:
+        primary = self.output.casefold()
+        secondary = _channel(fixed.source.name, "ao").casefold()
+        if secondary == primary:
+            raise ValueError("Programming output and fixed output must use distinct AO channels.")
+        if secondary.split("/", 1)[0] != primary.split("/", 1)[0]:
+            raise ValueError("The fixed output must use the same DAQ device as the programming output.")
+
+    def _validate_readback_timing(self) -> None:
+        if not isfinite(self.readback_sample_rate) or self.readback_sample_rate <= 0:
+            raise ValueError("Field readback sample rate must be positive and finite.")
+        if not 1 <= self.readback_samples <= MAX_READBACK_SAMPLES:
+            raise ValueError(f"Field readback samples must be between 1 and {MAX_READBACK_SAMPLES:,}.")
+        if self.readback_duration > MAX_READBACK_DURATION:
+            raise ValueError(f"The field readback burst must take at most {MAX_READBACK_DURATION:g} s.")
 
     def _validate_readback(self) -> None:
         if self.field is None and (

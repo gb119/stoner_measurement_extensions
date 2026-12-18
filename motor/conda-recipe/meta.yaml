@@ -1,0 +1,49 @@
+{% set version = "0.1.0b2" %}
+{% set python_min = "3.13" %}
+
+package:
+  name: stoner_measurement_motor
+  version: {{ version }}
+
+source:
+  path: ..
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - setuptools >=77
+    - docutils >=0.22
+  run:
+    - python >={{ python_min }}
+    - stoner_measurement >=0.10.0rc2
+
+test:
+  imports:
+    - stoner_measurement_motor.controller
+    - stoner_measurement_motor.provider
+  commands:
+    - >-
+      python -c "from importlib.metadata import distribution;
+      from importlib.resources import files;
+      entries = distribution('stoner-measurement-motor').entry_points;
+      assert {e.name for e in entries if e.group == 'stoner_measurement.plugins'} ==
+      {'set_position', 'motor_controller_scan', 'motor_controller_sweep', 'motor_angle_monitor'};
+      assert next(e for e in entries if e.group == 'stoner_measurement.controller_providers').load().provider_id
+      == 'stoner_measurement.motor';
+      guide = next(e for e in entries if e.group == 'stoner_measurement.user_guides');
+      assert guide.name == 'stoner_measurement.motor' and guide.load();
+      package = files('stoner_measurement_motor');
+      assert package.joinpath('motor_controller.yaml').is_file();
+      assert 'data:image/png;base64,' in package.joinpath('guide.html').read_text(encoding='utf-8')"
+
+about:
+  home: https://github.com/gb119/stoner_measurement_extensions/tree/main/motor
+  license: MIT
+  license_file: LICENSE
+  summary: Motor position controller extension for Stoner Measurement

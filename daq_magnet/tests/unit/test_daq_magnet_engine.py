@@ -64,6 +64,27 @@ def test_duplicate_daq_plans_fail_atomically_and_allow_disjoint_devices():
     broker.acquire("measurement", [DaqResource.physical("DEV1/ao0")]).release()
 
 
+def test_fixed_output_is_reserved_on_connect_and_applied_on_first_move(qapp):
+    channel = "SimulatedMagnet/ao1"
+    profile = MagnetProfile.from_settings({"fixed_output": {"channel": channel, "voltage": 5.0}})
+    broker = DaqReservations()
+    backend = SimulatedMagnetBackend(profile)
+    service = DaqMagnetService(profile, backend, reservations=broker)
+    resource = DaqResource.physical(channel)
+    try:
+        service.connect().result(2)
+        assert backend.fixed_output_voltage is None
+        with pytest.raises(DaqResourceBusy, match="ao1"):
+            broker.acquire("other output", [resource])
+        operation = service.begin([FieldSegment(0.03, 0.5)])
+        assert operation.result(2).field == pytest.approx(0.03)
+        assert backend.fixed_output_voltage == pytest.approx(5.0)
+        service.disconnect().result(2)
+        broker.acquire("other output", [resource]).release()
+    finally:
+        service.shutdown()
+
+
 def test_cancelled_move_keeps_partial_samples_verifies_hold_and_can_restart(qapp):
     profile = MagnetProfile.from_settings({})
     started = Event()
