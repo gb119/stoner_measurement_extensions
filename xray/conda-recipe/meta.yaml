@@ -18,6 +18,7 @@ requirements:
     - python {{ python_min }}
     - pip
     - setuptools >=77
+    - docutils >=0.22
   run:
     - python >={{ python_min }}
     - stoner_measurement >=0.10.0rc1
@@ -30,6 +31,14 @@ test:
     - stoner_measurement_xray.controller
     - stoner_measurement_xray.instruments
   commands:
+    - >-
+      python -c "from importlib.metadata import distribution;
+      from importlib.resources import files;
+      entries = distribution('stoner-measurement-xray').entry_points;
+      guide = next(e for e in entries if e.group == 'stoner_measurement.user_guides');
+      assert guide.name == 'stoner_measurement.xray' and guide.load();
+      html = files(guide.module).joinpath('guide.html').read_text(encoding='utf-8');
+      assert html.count('data:image/png;base64,') == 1"
     - >-
       python -c "from importlib.metadata import distribution;
       from importlib.resources import files;

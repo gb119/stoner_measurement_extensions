@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77", "docutils>=0.22"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stoner-measurement-daq-magnet"
+version = "0.1.0b1"
+description = "NI-DAQmx magnet controller extension for Stoner Measurement"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["stoner_measurement>=0.10.0rc2", "nidaqmx>=1.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "pytest-qt>=4.4"]
+docs = ["sphinx>=8.0"]
+
+[project.entry-points."stoner_measurement.controller_providers"]
+"stoner_measurement.daq_magnet" = "stoner_measurement_daq_magnet.provider:DAQ_MAGNET_PROVIDER"
+
+[project.entry-points."stoner_measurement.user_guides"]
+"stoner_measurement.daq_magnet" = "stoner_measurement_daq_magnet:GUIDE_TITLE"
+
+[project.entry-points."stoner_measurement.plugins"]
+daq_set_field = "stoner_measurement_daq_magnet.plugins:DaqSetFieldCommand"
+daq_field_scan = "stoner_measurement_daq_magnet.plugins:DaqFieldScanPlugin"
+daq_field_sweep = "stoner_measurement_daq_magnet.plugins:DaqFieldSweepPlugin"
+daq_field_monitor = "stoner_measurement_daq_magnet.plugins:DaqFieldMonitorPlugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"

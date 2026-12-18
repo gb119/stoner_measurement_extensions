@@ -1,0 +1,4 @@
+graft docs
+graft tests
+prune docs/_build
+global-exclude *.py[cod]

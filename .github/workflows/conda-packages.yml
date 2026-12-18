@@ -57,24 +57,34 @@ jobs:
           activate-environment: conda-packaging
           channels: phygbu,conda-forge,defaults
           channel-priority: flexible
-      - name: Build and test core and both extensions
+      - name: Build and test core and controller extensions
+        env:
+          CONDA_SHORTCUTS: "false"
         run: |
           channel="$(python -c 'from pathlib import Path; print(Path("conda-dist").resolve().as_uri())')"
           core_version="$(python -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("core_checkout/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"])')"
           conda build core_checkout/conda-recipe --variants "{qt_backend: [$QT_API]}" \
             --no-anaconda-upload --package-format 2 --output-folder conda-dist
-          for extension in pressure xray; do
+          extensions=(pressure xray)
+          if [[ -f daq_magnet/pyproject.toml ]]; then
+            extensions+=(daq_magnet)
+          fi
+          for extension in "${extensions[@]}"; do
             conda build "$extension/conda-recipe" -c "$channel" \
               --no-anaconda-upload --package-format 2 --output-folder conda-dist
           done
           conda index conda-dist
+          packages=("${extensions[@]/#/stoner_measurement_}")
           conda create --yes --prefix .conda-smoke -c "$channel" \
-            python=3.13 "stoner_measurement=${core_version}=${QT_API}_0" \
-            stoner_measurement_pressure stoner_measurement_xray pytest pytest-qt
+            python=3.13 "stoner_measurement=${core_version}=${QT_API}_*" \
+            "${packages[@]}" pytest pytest-qt
           conda run --no-capture-output --prefix .conda-smoke python -m pytest \
             pressure/tests/integration -k 'legacy_sequence or can_share_the_launcher'
           conda run --no-capture-output --prefix .conda-smoke python -m pytest \
             xray/tests/integration -k legacy_scan
+          if [[ -f daq_magnet/pyproject.toml ]]; then
+            conda run --no-capture-output --prefix .conda-smoke python -m pytest daq_magnet/tests
+          fi
       - name: Upload Conda channel
         uses: actions/upload-artifact@v6
         with:

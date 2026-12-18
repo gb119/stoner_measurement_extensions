@@ -47,8 +47,14 @@ The panel's live chart is separate from saved sequence results.
 Sequences and results
 ---------------------
 
-See :ref:`pressure-steps` for monitoring pressure and controlling gauge channels
-and flow during a measurement.
+* **Pressure Monitor** records gauge and mass-flow readings alongside a
+  measurement. Choose the channels and outputs on **Settings**. Enable
+  **Force fresh controller poll** when each read needs a new hardware update.
+* **Set Flow** sets a target on one mass-flow channel. The controller supplies
+  the flow units. Set **Wait expression** to wait for actual flow to enter the
+  configured tolerance.
+* **Set Gauge Channel** enables or disables a controllable gauge channel. Use
+  **Pressure Monitor** to record the resulting gauge state.
 
 Simulators
 ----------

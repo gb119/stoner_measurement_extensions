@@ -57,7 +57,11 @@ jobs:
         run: |
           python -m pip install build
           python -m pip wheel --no-deps --wheel-dir .extension-smoke/wheels ./core_checkout
-          for extension in pressure xray; do
+          extensions=(pressure xray)
+          if [[ -f daq_magnet/pyproject.toml ]]; then
+            extensions+=(daq_magnet)
+          fi
+          for extension in "${extensions[@]}"; do
             python -m build --outdir ".extension-smoke/dist/$extension" "$extension"
             python -m pip install --no-deps --target ".extension-smoke/$extension" \
               .extension-smoke/wheels/stoner_measurement-*.whl \
@@ -97,8 +101,10 @@ jobs:
           raise SystemExit(main(["-W", "-b", "html", f"{name}/docs", f".extension-smoke/{name}-docs"]))
           PY
           done
-          python -m pip install --no-deps --target .extension-smoke/pressure \
-            .extension-smoke/dist/xray/*.whl
+          for extension in "${extensions[@]:1}"; do
+            python -m pip install --no-deps --target .extension-smoke/pressure \
+              .extension-smoke/dist/"$extension"/*.whl
+          done
           COVERAGE_FILE=.extension-smoke/.coverage.launcher python -I - <<'PY'
           from pathlib import Path
           import sys
@@ -112,6 +118,16 @@ jobs:
           coverage.save()
           raise SystemExit(result)
           PY
+          if [[ -f daq_magnet/pyproject.toml ]]; then
+            python -I - <<'PY'
+          from pathlib import Path
+          import sys
+
+          sys.path.insert(0, str(Path(".extension-smoke/pressure").resolve()))
+          import pytest
+          raise SystemExit(pytest.main(["daq_magnet/tests/integration/test_daq_magnet_preferences.py"]))
+          PY
+          fi
       - name: Upload extension coverage data
         if: inputs.extension_ref == ''
         uses: actions/upload-artifact@v6
@@ -129,8 +145,7 @@ jobs:
           path: |
             .extension-smoke/dist/*/*.whl
             .extension-smoke/dist/*/*.tar.gz
-            .extension-smoke/pressure-docs/
-            .extension-smoke/xray-docs/
+            .extension-smoke/*-docs/
           include-hidden-files: true
           if-no-files-found: error
 

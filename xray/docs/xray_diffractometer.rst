@@ -104,7 +104,15 @@ minute takes one minute while the live position and synoptic update.
 Sequence plugins
 ----------------
 
-See :ref:`diffractometer-steps` for scan, set and read steps. In a scan named ``xray_scan``, the
-count-time expression ``0.5 + abs(xray_scan.value) / 20`` lengthens integrations
-at higher angles. The control panel shows the active count time during the
-scan. Enable the X-ray controller in Preferences and restart to show its steps in the tree.
+* **X-ray Diffractometer Scan** moves to a series of angles and counts at
+  the measurement points. In a coupled scan, the point generator specifies
+  detector angles in 2-theta. In a scan named ``xray_scan``, the count-time
+  expression ``0.5 + abs(xray_scan.value) / 20`` lengthens integrations at
+  higher angles. The panel shows the active count time.
+* **Set Diffractometer** moves to a single target in degrees. The
+  **Axes** setting selects the motion relationship. **Wait expression**
+  controls whether the sequence waits for motion to finish.
+* **Read Diffractometer** acquires detector counts for the duration configured
+  in the X-ray panel. The result is available as the **Counts** scalar output.
+
+Enable the X-ray controller in Preferences and restart to show its steps in the tree.

@@ -6,7 +6,7 @@ on:
       extension:
         description: Extension to publish
         type: choice
-        options: [pressure, xray]
+        options: [pressure, xray, daq_magnet]
         required: true
       tag:
         description: Extension release tag, such as pressure-v0.1.0

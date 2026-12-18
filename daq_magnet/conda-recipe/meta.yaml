@@ -1,0 +1,55 @@
+{% set version = "0.1.0b1" %}
+{% set python_min = "3.13" %}
+
+package:
+  name: stoner_measurement_daq_magnet
+  version: {{ version }}
+
+source:
+  path: ..
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - setuptools >=77
+    - docutils >=0.22
+  run:
+    - python >={{ python_min }}
+    - stoner_measurement >=0.10.0rc2
+    - nidaqmx-python >=1.0
+
+test:
+  requires:
+    - python {{ python_min }}
+  imports:
+    - stoner_measurement_daq_magnet.engine
+    - stoner_measurement_daq_magnet.instruments.backend
+    - stoner_measurement_daq_magnet.plugins
+    - stoner_measurement_daq_magnet.provider
+  commands:
+    - >-
+      python -c "from importlib.metadata import distribution;
+      from importlib.resources import files;
+      entries = distribution('stoner-measurement-daq-magnet').entry_points;
+      guide = next(e for e in entries if e.group == 'stoner_measurement.user_guides');
+      assert guide.name == 'stoner_measurement.daq_magnet' and guide.load();
+      assert 'NI-DAQmx' in files(guide.module).joinpath('guide.html').read_text(encoding='utf-8')"
+    - >-
+      python -c "from importlib.metadata import distribution;
+      entries = distribution('stoner-measurement-daq-magnet').entry_points;
+      assert {e.name for e in entries if e.group == 'stoner_measurement.plugins'} ==
+      {'daq_set_field', 'daq_field_scan', 'daq_field_sweep', 'daq_field_monitor'};
+      provider = next(e for e in entries if e.group == 'stoner_measurement.controller_providers').load();
+      assert provider.provider_id == 'stoner_measurement.daq_magnet' and provider.configuration"
+
+about:
+  home: https://github.com/gb119/stoner_measurement_extensions/tree/main/daq_magnet
+  license: MIT
+  license_file: LICENSE
+  summary: NI-DAQmx magnet controller extension for Stoner Measurement

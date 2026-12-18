@@ -71,6 +71,9 @@ instance/
 
 # Sphinx documentation
 docs/_build/
+/pressure/src/stoner_measurement_pressure/guide.html
+/xray/src/stoner_measurement_xray/guide.html
+/daq_magnet/src/stoner_measurement_daq_magnet/guide.html
 
 # PyBuilder
 .pybuilder/

@@ -8,3 +8,6 @@ pressure =
 xray =
     xray/src/stoner_measurement_xray
     .extension-smoke/*/stoner_measurement_xray
+daq_magnet =
+    daq_magnet/src/stoner_measurement_daq_magnet
+    .extension-smoke/*/stoner_measurement_daq_magnet
