@@ -11,3 +11,6 @@ xray =
 daq_magnet =
     daq_magnet/src/stoner_measurement_daq_magnet
     .extension-smoke/*/stoner_measurement_daq_magnet
+motor =
+    motor/src/stoner_measurement_motor
+    .extension-smoke/*/stoner_measurement_motor
