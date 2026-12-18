@@ -10,10 +10,14 @@ from time import monotonic
 from typing import Protocol
 
 import numpy as np
-
 from stoner_measurement.core.run_operations import RunCancelled
 from stoner_measurement.instruments.daq_reservations import DaqResource
-from stoner_measurement_daq_magnet.instruments.profile import AnalogueInput, MagnetProfile, Reversal
+
+from stoner_measurement_daq_magnet.instruments.profile import (
+    AnalogueInput,
+    MagnetProfile,
+    Reversal,
+)
 from stoner_measurement_daq_magnet.instruments.scale import MagnetScale
 
 
@@ -398,7 +402,8 @@ class NidaqmxMagnetBackend:
                     task.stop()
                 else:
                     task.control(self._constants.TaskMode.TASK_ABORT)
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001
+                # Attempt to stop both tasks before propagating the failures.
                 errors.append(error)
         if errors:
             raise ExceptionGroup("Could not confirm DAQ task stop", errors)

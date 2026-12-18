@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
+from itertools import pairwise
 from math import isfinite
 from operator import neg
 
@@ -74,7 +75,7 @@ class MagnetScale:
             if len(pairs) < 2 or not all(isfinite(x) and isfinite(y * factor) for x, y in pairs):
                 raise ValueError(f"NI scale {scale.name!r} has invalid calibration points.")
             knots, values = zip(*sorted(pairs), strict=True)
-            if any(left >= right for left, right in zip(knots, knots[1:], strict=False)):
+            if any(left >= right for left, right in pairwise(knots)):
                 raise ValueError(f"NI scale {scale.name!r} repeats a pre-scaled value.")
             if min(values) == max(values):
                 raise ValueError(f"NI scale {scale.name!r} is constant.")

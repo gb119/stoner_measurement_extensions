@@ -23,7 +23,6 @@ from qtpy.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-
 from stoner_measurement.ui.font_aware_tabs import FontAwareTabWidget
 from stoner_measurement.ui.widgets import SISpinBox
 from stoner_measurement.ui.widgets.daqmx_task_widget import (
@@ -31,6 +30,7 @@ from stoner_measurement.ui.widgets.daqmx_task_widget import (
     DaqmxTaskKind,
     discover_daqmx_system,
 )
+
 from stoner_measurement_daq_magnet.instruments.profile import MagnetProfile
 
 
@@ -335,7 +335,8 @@ class DaqMagnetSettingsDialog(QDialog):
         def run():
             try:
                 result.set_result(discover())
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001
+                # Report discovery errors through the dialog's future.
                 result.set_exception(error)
 
         Thread(target=run, name="Discover DAQ magnet channels", daemon=True).start()
@@ -349,7 +350,8 @@ class DaqMagnetSettingsDialog(QDialog):
         self.refresh.setEnabled(True)
         try:
             snapshot = result.result()
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
+            # Present discovery failures instead of raising them in the Qt event loop.
             self.discovery_status.setText(str(error))
             return
         self._snapshot = snapshot

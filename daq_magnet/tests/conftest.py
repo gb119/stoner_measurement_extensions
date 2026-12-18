@@ -6,7 +6,6 @@ from threading import Event
 import pytest
 from qtpy.QtCore import QCoreApplication, QEvent
 from qtpy.QtWidgets import QMessageBox
-
 from stoner_measurement import resources
 from stoner_measurement.core.plotting.service import PlotService
 from stoner_measurement.core.sequence_engine import SequenceEngine

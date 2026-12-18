@@ -27,7 +27,7 @@ def _channel(value: str, family: str) -> str:
 
 def _level(settings: Mapping, name: str) -> bool:
     value = settings.get(name, True)
-    if not isinstance(value, bool):
+    if value is not True and value is not False:
         raise ValueError(f"{name} must be a YAML boolean.")
     return value
 
@@ -329,19 +329,7 @@ class MagnetProfile:
             or not 2 <= self.max_samples <= 1_000_000
         ):
             raise ValueError("Invalid DAQ rate, settling parameters or buffer size.")
-        if self.field is None and (
-            self.current is None
-            or not (
-                self.supply_field_scale_name
-                or self.supply_field_scale
-                or (self.tesla_per_amp and isfinite(self.tesla_per_amp))
-            )
-        ):
-            raise ValueError("Field AI or a calibrated current-derived field estimate is required.")
-        if self.reversal and (
-            self.current is None or not self.field_limits[0] <= 0 <= self.field_limits[1]
-        ):
-            raise ValueError("Unipolar reversal requires measured coil current and a zero field.")
+        self._validate_readback()
         if allow_unresolved and self.needs_resolution:
             return
         if len({item.channel.casefold() for item in self.inputs}) != len(self.inputs):
@@ -355,6 +343,21 @@ class MagnetProfile:
             raise ValueError("Unipolar reversal requires positive output scaling.")
         for value in (*self.field_limits, self.safe_field):
             self.command_voltage(value)
+
+    def _validate_readback(self) -> None:
+        if self.field is None and (
+            self.current is None
+            or not (
+                self.supply_field_scale_name
+                or self.supply_field_scale
+                or (self.tesla_per_amp and isfinite(self.tesla_per_amp))
+            )
+        ):
+            raise ValueError("Field AI or a calibrated current-derived field estimate is required.")
+        if self.reversal and (
+            self.current is None or not self.field_limits[0] <= 0 <= self.field_limits[1]
+        ):
+            raise ValueError("Unipolar reversal requires measured coil current and a zero field.")
 
     def _validate_calibration(self) -> None:
         if self.output_scale:

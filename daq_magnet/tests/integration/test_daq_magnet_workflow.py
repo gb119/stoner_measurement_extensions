@@ -3,6 +3,16 @@
 from time import monotonic, sleep
 
 import pytest
+from stoner_measurement.core.controller_providers import (
+    ControllerInstance,
+    ControllerRegistry,
+)
+from stoner_measurement.core.run_operations import current_run
+from stoner_measurement.plugins.base_plugin import BasePlugin
+from stoner_measurement.plugins.command.base import CommandPlugin
+from stoner_measurement.plugins.command.loop_control import BreakIfCommand
+from stoner_measurement.plugins.command.save import SaveCommand
+from stoner_measurement.scan.list_generator import ListScanGenerator
 from stoner_measurement_daq_magnet.engine import (
     DaqMagnetService,
     FieldOperationState,
@@ -14,14 +24,6 @@ from stoner_measurement_daq_magnet.plugins import (
     DaqSetFieldCommand,
 )
 from stoner_measurement_daq_magnet.provider import DAQ_MAGNET_PROVIDER
-
-from stoner_measurement.core.controller_providers import ControllerInstance, ControllerRegistry
-from stoner_measurement.core.run_operations import current_run
-from stoner_measurement.plugins.base_plugin import BasePlugin
-from stoner_measurement.plugins.command.base import CommandPlugin
-from stoner_measurement.plugins.command.loop_control import BreakIfCommand
-from stoner_measurement.plugins.command.save import SaveCommand
-from stoner_measurement.scan.list_generator import ListScanGenerator
 
 
 class _SlowAcquisition(CommandPlugin):

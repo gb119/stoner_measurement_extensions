@@ -5,6 +5,12 @@ from threading import Event
 
 import numpy as np
 import pytest
+from stoner_measurement.core.run_operations import RunCancelled, RunOperations
+from stoner_measurement.instruments.daq_reservations import (
+    DaqReservations,
+    DaqResource,
+    DaqResourceBusy,
+)
 from stoner_measurement_daq_magnet.engine import DaqMagnetService, FieldOperationState
 from stoner_measurement_daq_magnet.instruments import backend as daq_magnet_backend
 from stoner_measurement_daq_magnet.instruments.backend import SimulatedMagnetBackend
@@ -13,13 +19,6 @@ from stoner_measurement_daq_magnet.instruments.profile import (
     FieldSegment,
     MagnetProfile,
     Reversal,
-)
-
-from stoner_measurement.core.run_operations import RunCancelled, RunOperations
-from stoner_measurement.instruments.daq_reservations import (
-    DaqReservations,
-    DaqResource,
-    DaqResourceBusy,
 )
 
 

@@ -7,6 +7,11 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from stoner_measurement.instruments.daq_reservations import (
+    DaqReservations,
+    DaqResource,
+    DaqResourceBusy,
+)
 from stoner_measurement_daq_magnet.engine import (
     DaqMagnetService,
     FieldOperationState,
@@ -17,14 +22,11 @@ from stoner_measurement_daq_magnet.instruments.backend import (
     SimulatedMagnetBackend,
     resolve_magnet_profile,
 )
-from stoner_measurement_daq_magnet.instruments.profile import FieldSegment, MagnetProfile
-from stoner_measurement_daq_magnet.instruments.scale import MagnetScale
-
-from stoner_measurement.instruments.daq_reservations import (
-    DaqReservations,
-    DaqResource,
-    DaqResourceBusy,
+from stoner_measurement_daq_magnet.instruments.profile import (
+    FieldSegment,
+    MagnetProfile,
 )
+from stoner_measurement_daq_magnet.instruments.scale import MagnetScale
 
 
 def _linear(name, units, slope, *, prescaled="VOLTS", offset=0):
@@ -155,7 +157,9 @@ def test_resolved_max_aliases_and_scales_verify_a_real_field_operation(
     reservations = DaqReservations()
 
     class FakeProductionIO(SimulatedMagnetBackend):
-        commanded = []
+        def __init__(self, profile):
+            super().__init__(profile)
+            self.commanded = []
 
         def resolve_profile(self):
             self.profile = max_resources.resolve(configured)

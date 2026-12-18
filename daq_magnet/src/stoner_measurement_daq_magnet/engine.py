@@ -17,16 +17,22 @@ from uuid import uuid4
 
 import numpy as np
 from qtpy.QtCore import QObject, Signal
-
 from stoner_measurement.core.run_operations import RunCancelled, RunOperations
-from stoner_measurement.instruments.daq_reservations import DAQ_RESERVATIONS, DaqReservations
+from stoner_measurement.instruments.daq_reservations import (
+    DAQ_RESERVATIONS,
+    DaqReservations,
+)
+
 from stoner_measurement_daq_magnet.instruments.backend import (
     DaqMagnetBackend,
     NidaqmxMagnetBackend,
     SimulatedMagnetBackend,
     magnet_resources,
 )
-from stoner_measurement_daq_magnet.instruments.profile import FieldSegment, MagnetProfile
+from stoner_measurement_daq_magnet.instruments.profile import (
+    FieldSegment,
+    MagnetProfile,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -238,7 +244,8 @@ class DaqMagnetService:
                 continue
             try:
                 result.set_result(work())
-            except BaseException as error:
+            except BaseException as error:  # noqa: BLE001
+                # The worker must complete the caller's future even for BaseException.
                 result.set_exception(error)
 
     def _poll(self) -> None:
@@ -248,7 +255,8 @@ class DaqMagnetService:
                 self._check_held_voltage(sample)
                 self._publish(sample=sample)
                 self.publisher.activity.emit()
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001
+                # Any polling failure makes the observed output uncertain.
                 self._fault(error)
 
     def connect(self) -> Future:
@@ -513,10 +521,12 @@ class DaqMagnetService:
                 self._held_voltage = sample.output_voltage
                 self._publish(sample=sample)
                 confirmed = True
-            except Exception as fault:
+            except Exception as fault:  # noqa: BLE001
+                # Any failed verification must latch a fault after the stop.
                 terminal, failure = FieldOperationState.FAULT, fault
                 self._fault(fault)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
+            # Fault the operation for any unexpected backend failure.
             terminal, failure = FieldOperationState.FAULT, error
             confirmed = False
             self._fault(error)

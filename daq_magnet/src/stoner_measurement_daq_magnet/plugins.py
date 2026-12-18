@@ -8,7 +8,6 @@ from time import monotonic
 
 import pandas as pd
 from qtpy.QtWidgets import QCheckBox, QComboBox, QFormLayout, QWidget
-
 from stoner_measurement.core.controller_providers import ControllerUnavailable
 from stoner_measurement.core.plugin_outputs import ScalarOutput, TraceOutput
 from stoner_measurement.core.run_operations import current_run, operation_run
@@ -17,8 +16,11 @@ from stoner_measurement.plugins.command.base import CommandPlugin
 from stoner_measurement.plugins.monitor.base import MonitorPlugin
 from stoner_measurement.plugins.state_scan.base import StateScanPlugin
 from stoner_measurement.plugins.state_sweep.base import StateSweepPlugin
-from stoner_measurement.sweep.multisegment_ramp_generator import MultiSegmentRampSweepGenerator
+from stoner_measurement.sweep.multisegment_ramp_generator import (
+    MultiSegmentRampSweepGenerator,
+)
 from stoner_measurement.ui.widgets import SISpinBox
+
 from stoner_measurement_daq_magnet.engine import DaqMagnetService, FieldSettleTimeout
 from stoner_measurement_daq_magnet.instruments.profile import FieldSegment
 from stoner_measurement_daq_magnet.provider import (

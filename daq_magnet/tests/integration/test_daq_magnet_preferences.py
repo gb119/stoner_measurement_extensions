@@ -5,10 +5,6 @@ from importlib.resources import files
 
 import pytest
 from qtpy.QtWidgets import QDialog, QPushButton, QToolBar
-from stoner_measurement_daq_magnet.engine import DaqMagnetService
-from stoner_measurement_daq_magnet.plugins import DaqSetFieldCommand
-from stoner_measurement_daq_magnet.settings import DaqMagnetSettingsDialog
-
 from stoner_measurement.app_config import controller_instances, load_app_config
 from stoner_measurement.ui.settings_dialog import SettingsDialog
 from stoner_measurement.ui.widgets.daqmx_task_widget import (
@@ -18,6 +14,9 @@ from stoner_measurement.ui.widgets.daqmx_task_widget import (
     DaqmxSystemInfo,
     DaqmxTaskKind,
 )
+from stoner_measurement_daq_magnet.engine import DaqMagnetService
+from stoner_measurement_daq_magnet.plugins import DaqSetFieldCommand
+from stoner_measurement_daq_magnet.settings import DaqMagnetSettingsDialog
 
 
 def test_installed_feature_enables_simulator_and_launcher_controls(

@@ -6,10 +6,17 @@ import math
 from time import monotonic
 
 from qtpy.QtCore import Qt, Slot
-from qtpy.QtWidgets import QFormLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
-
+from qtpy.QtWidgets import (
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 from stoner_measurement.ui.widgets import SISpinBox
 from stoner_measurement.ui.widgets.make_safe_button import MakeSafeButton
+
 from stoner_measurement_daq_magnet.engine import DaqMagnetService
 from stoner_measurement_daq_magnet.instruments.profile import FieldSegment
 
