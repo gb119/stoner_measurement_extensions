@@ -341,23 +341,7 @@ class MotorControlPanel(QWidget):
         motion_form.addRow("", btn_row)
         left_layout.addWidget(motion_group)
 
-        home_group = QGroupBox("Home")
-        home_form = QFormLayout(home_group)
-
-        self._home_angle_spin = SISpinBox()
-        self._home_angle_spin.setOpts(bounds=(-3600.0, 3600.0), decimals=3, suffix="°", step=1.0)
-        home_form.addRow("Home angle:", self._home_angle_spin)
-
-        home_btn_row = QHBoxLayout()
-        self._btn_set_home = QPushButton("Set Home")
-        self._btn_set_home.clicked.connect(self._on_set_home)
-        self._btn_move_home = QPushButton("Move Home")
-        self._btn_move_home.clicked.connect(self._on_move_home)
-        home_btn_row.addWidget(self._btn_set_home)
-        home_btn_row.addWidget(self._btn_move_home)
-        home_btn_row.addStretch()
-        home_form.addRow("", home_btn_row)
-        left_layout.addWidget(home_group)
+        left_layout.addWidget(self._build_home_controls())
         self.make_safe_button = MakeSafeButton(self._engine, left_column)
         left_layout.addWidget(self.make_safe_button, alignment=Qt.AlignmentFlag.AlignRight)
         left_layout.addStretch()
@@ -413,6 +397,25 @@ class MotorControlPanel(QWidget):
         layout.setColumnStretch(0, 1)
         layout.setColumnStretch(1, 1)
         return widget
+
+    def _build_home_controls(self) -> QGroupBox:
+        home_group = QGroupBox("Home")
+        home_form = QFormLayout(home_group)
+
+        self._home_angle_spin = SISpinBox()
+        self._home_angle_spin.setOpts(bounds=(-3600.0, 3600.0), decimals=3, suffix="°", step=1.0)
+        home_form.addRow("Home angle:", self._home_angle_spin)
+
+        home_btn_row = QHBoxLayout()
+        self._btn_set_home = QPushButton("Set Home")
+        self._btn_set_home.clicked.connect(self._on_set_home)
+        self._btn_move_home = QPushButton("Move Home")
+        self._btn_move_home.clicked.connect(self._on_move_home)
+        home_btn_row.addWidget(self._btn_set_home)
+        home_btn_row.addWidget(self._btn_move_home)
+        home_btn_row.addStretch()
+        home_form.addRow("", home_btn_row)
+        return home_group
 
     def _build_status_bar(self) -> QWidget:
         status_bar = QWidget()

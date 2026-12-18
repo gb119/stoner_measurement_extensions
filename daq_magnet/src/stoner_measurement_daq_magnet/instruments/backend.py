@@ -323,7 +323,8 @@ class NidaqmxMagnetBackend:
         inputs = self.profile.inputs
         rows = np.asarray(values, dtype=float).reshape(len(inputs), count)
         field_input = self.profile.field or self.profile.current
-        assert field_input is not None
+        if field_input is None:
+            raise ValueError("Field readback requires a field or current input.")
         index = inputs.index(field_input)
         field_volts = rows[index]
         low, high = field_input.limits

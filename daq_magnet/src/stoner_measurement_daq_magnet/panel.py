@@ -284,10 +284,7 @@ class DaqMagnetPanel(QWidget):
             self.supply.setText(", ".join(supply) or "Unavailable")
             self.demand.setText(f"{sample.demand:.6g} T · {sample.output_voltage:.6g} V feedback")
 
-    @Slot(object)
-    def _refresh(self, state: DaqMagnetState) -> None:
-        self._update_profile()
-        self._update_readback_polling(state)
+    def _show_status(self, state: DaqMagnetState) -> None:
         details = [state.connection]
         if state.phase is not None:
             details.append(state.phase.value)
@@ -300,6 +297,12 @@ class DaqMagnetPanel(QWidget):
         if state.message:
             details.append(state.message)
         self.status.setText(" · ".join(details))
+
+    @Slot(object)
+    def _refresh(self, state: DaqMagnetState) -> None:
+        self._update_profile()
+        self._update_readback_polling(state)
+        self._show_status(state)
         connected = state.connection == "connected"
         if connected and state.sample is not None:
             self.chart.collect(state.sample)
