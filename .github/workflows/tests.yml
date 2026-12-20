@@ -47,6 +47,11 @@ jobs:
           environment-file: core_checkout/environment-${{ matrix.qt }}.yml
           channels: phygbu,conda-forge,defaults
           channel-priority: flexible
+      - name: Install HTML Help compiler
+        shell: pwsh
+        run: |
+          choco install html-help-workshop --version=1.32.1 --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'HTML Help Workshop installation failed.' }
       - name: Verify wheels and guides
         shell: bash -el {0}
         env:
@@ -57,6 +62,7 @@ jobs:
         run: |
           python -m pip install build
           python -m pip wheel --no-deps --wheel-dir .extension-smoke/wheels ./core_checkout
+          python -m pip install --no-deps .extension-smoke/wheels/stoner_measurement-*.whl
           extensions=(pressure xray)
           if [[ -f daq_magnet/pyproject.toml ]]; then
             extensions+=(daq_magnet)
@@ -65,6 +71,7 @@ jobs:
             extensions+=(motor)
           fi
           for extension in "${extensions[@]}"; do
+            python scripts/build_extension_help.py "$extension"
             python -m build --outdir ".extension-smoke/dist/$extension" "$extension"
             python -m pip install --no-deps --target ".extension-smoke/$extension" \
               .extension-smoke/wheels/stoner_measurement-*.whl \
@@ -74,12 +81,23 @@ jobs:
           import importlib.metadata
           from pathlib import Path
           import sys
+          import tarfile
           from coverage import Coverage
 
           name = sys.argv[1]
           target = Path(".extension-smoke", name).resolve()
           sys.path.insert(0, str(target))
           extension_package = f"stoner_measurement_{name}"
+          expected = Path(name, "src", extension_package, "guide.chm").read_bytes()
+          installed_guide = target / extension_package / "guide.chm"
+          if not expected.startswith(b"ITSF") or installed_guide.read_bytes() != expected:
+              raise RuntimeError(f"Expected freshly compiled help in the installed {name} wheel.")
+          [sdist] = Path(".extension-smoke", "dist", name).glob("*.tar.gz")
+          with tarfile.open(sdist) as archive:
+              bundled_guide = f"{sdist.name.removesuffix('.tar.gz')}/src/{extension_package}/guide.chm"
+              with archive.extractfile(bundled_guide) as guide:
+                  if guide.read() != expected:
+                      raise RuntimeError(f"Expected freshly compiled help in the {name} source distribution.")
           coverage = Coverage(source=[extension_package])
           with coverage.collect():
               for module_name in ("stoner_measurement", extension_package):

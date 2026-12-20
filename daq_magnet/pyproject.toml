@@ -31,6 +31,9 @@ daq_field_monitor = "stoner_measurement_daq_magnet.plugins:DaqFieldMonitorPlugin
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+stoner_measurement_daq_magnet = ["guide.chm"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-v --tb=short"

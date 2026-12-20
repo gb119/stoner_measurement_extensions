@@ -39,8 +39,4 @@ Instrument interfaces and drivers
 Sequence steps
 --------------
 
-.. autoclass:: stoner_measurement_pressure.plugins.monitor.PressureMonitorPlugin
-
-.. autoclass:: stoner_measurement_pressure.plugins.set_flow.PressureSetFlowCommand
-
-.. autoclass:: stoner_measurement_pressure.plugins.gauge_channel.PressureGaugeChannelCommand
+See :doc:`sequence_commands` for the pressure and mass-flow sequence plugins.

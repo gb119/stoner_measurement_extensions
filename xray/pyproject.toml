@@ -35,7 +35,7 @@ SimulatedXrayDiffractometer = "stoner_measurement_xray.instruments:SimulatedXray
 where = ["src"]
 
 [tool.setuptools.package-data]
-stoner_measurement_xray = ["xray_controller.yaml"]
+stoner_measurement_xray = ["xray_controller.yaml", "guide.chm"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

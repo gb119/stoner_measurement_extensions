@@ -1,7 +1,15 @@
 """Sphinx configuration for the DAQ magnet extension."""
 
-from importlib.metadata import version as distribution_version
+import sys
+import tomllib
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / "src"))
 
 project = "Stoner Measurement DAQ magnet control"
-release = distribution_version("stoner-measurement-daq-magnet")
-exclude_patterns = ["_build"]
+extensions = ["sphinx.ext.autodoc", "sphinx.ext.napoleon"]
+with (root / "pyproject.toml").open("rb") as manifest:
+    release = tomllib.load(manifest)["project"]["version"]
+exclude_patterns = ["_build", "daq_magnet.rst"]
+napoleon_custom_sections = [("Keyword Parameters", "params_style")]

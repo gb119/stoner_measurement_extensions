@@ -1,7 +1,6 @@
-Stoner Measurement DAQ magnet control
-=====================================
+.. include:: daq_magnet.rst
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 3
 
-   daq_magnet
+   sequence_commands

@@ -57,6 +57,11 @@ jobs:
           activate-environment: conda-packaging
           channels: phygbu,conda-forge,defaults
           channel-priority: flexible
+      - name: Install HTML Help compiler
+        shell: pwsh
+        run: |
+          choco install html-help-workshop --version=1.32.1 --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'HTML Help Workshop installation failed.' }
       - name: Build and test core and controller extensions
         env:
           CONDA_SHORTCUTS: "false"
@@ -72,15 +77,16 @@ jobs:
           if [[ -f motor/pyproject.toml ]]; then
             extensions+=(motor)
           fi
+          conda create --yes --prefix .conda-smoke -c "$channel" \
+            python=3.13 "stoner_measurement=${core_version}=${QT_API}_*" sphinx pytest pytest-qt
+          conda run --no-capture-output --prefix .conda-smoke python scripts/build_extension_help.py "${extensions[@]}"
           for extension in "${extensions[@]}"; do
             conda build "$extension/conda-recipe" -c "$channel" \
               --no-anaconda-upload --package-format 2 --output-folder conda-dist
           done
           conda index conda-dist
           packages=("${extensions[@]/#/stoner_measurement_}")
-          conda create --yes --prefix .conda-smoke -c "$channel" \
-            python=3.13 "stoner_measurement=${core_version}=${QT_API}_*" \
-            "${packages[@]}" pytest pytest-qt
+          conda install --yes --freeze-installed --prefix .conda-smoke -c "$channel" "${packages[@]}"
           conda run --no-capture-output --prefix .conda-smoke python -m pytest \
             pressure/tests/integration -k 'legacy_sequence or can_share_the_launcher'
           conda run --no-capture-output --prefix .conda-smoke python -m pytest \

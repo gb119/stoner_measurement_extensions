@@ -71,6 +71,7 @@ instance/
 
 # Sphinx documentation
 docs/_build/
+/*/src/stoner_measurement_*/guide.chm
 /pressure/src/stoner_measurement_pressure/guide.html
 /xray/src/stoner_measurement_xray/guide.html
 /daq_magnet/src/stoner_measurement_daq_magnet/guide.html

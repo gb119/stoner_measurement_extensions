@@ -1,9 +1,15 @@
 """Sphinx configuration for the pressure and mass-flow extension."""
 
-from importlib.metadata import version as distribution_version
+import sys
+import tomllib
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / "src"))
 
 project = "Stoner Measurement pressure and mass-flow control"
-release = distribution_version("stoner-measurement-pressure")
 extensions = ["sphinx.ext.autodoc", "sphinx.ext.napoleon"]
-exclude_patterns = ["_build"]
+with (root / "pyproject.toml").open("rb") as manifest:
+    release = tomllib.load(manifest)["project"]["version"]
+exclude_patterns = ["_build", "pressure_controllers.rst"]
 napoleon_custom_sections = [("Keyword Parameters", "params_style")]

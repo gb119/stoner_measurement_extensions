@@ -40,6 +40,7 @@ test:
       assert guide.name == 'stoner_measurement.motor' and guide.load();
       package = files('stoner_measurement_motor');
       assert package.joinpath('motor_controller.yaml').is_file();
+      assert package.joinpath('guide.chm').read_bytes().startswith(b'ITSF');
       assert 'data:image/png;base64,' in package.joinpath('guide.html').read_text(encoding='utf-8')"
 
 about:

@@ -32,7 +32,7 @@ motor_angle_monitor = "stoner_measurement_motor.plugins.monitor:MotorAngleMonito
 where = ["src"]
 
 [tool.setuptools.package-data]
-stoner_measurement_motor = ["motor_controller.yaml"]
+stoner_measurement_motor = ["motor_controller.yaml", "guide.chm"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

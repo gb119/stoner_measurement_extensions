@@ -37,6 +37,7 @@ test:
       entries = distribution('stoner-measurement-xray').entry_points;
       guide = next(e for e in entries if e.group == 'stoner_measurement.user_guides');
       assert guide.name == 'stoner_measurement.xray' and guide.load();
+      assert files(guide.module).joinpath('guide.chm').read_bytes().startswith(b'ITSF');
       html = files(guide.module).joinpath('guide.html').read_text(encoding='utf-8');
       assert html.count('data:image/png;base64,') == 1"
     - >-

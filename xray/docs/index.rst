@@ -1,11 +1,7 @@
-Stoner Measurement X-ray diffractometer
-=======================================
-
-The X-ray extension provides a shared diffractometer controller, simulation,
-operator panel and sequence steps for Stoner Measurement.
+.. include:: xray_diffractometer.rst
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 3
 
-   xray_diffractometer
+   sequence_commands
    api

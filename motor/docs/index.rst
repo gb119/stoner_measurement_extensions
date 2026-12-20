@@ -1,8 +1,7 @@
-Motor control
-=============
+.. include:: motor_controllers.rst
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 3
 
-   motor_controllers
+   sequence_commands
    api

@@ -30,8 +30,4 @@ Instruments and protocol
 Sequence steps
 --------------
 
-.. autoclass:: stoner_measurement_xray.plugins.scan.XrayDiffractometerScanPlugin
-
-.. autoclass:: stoner_measurement_xray.plugins.set_angle.SetDiffractometerCommand
-
-.. autoclass:: stoner_measurement_xray.plugins.read.ReadDiffractometerCommand
+See :doc:`sequence_commands` for the diffractometer sequence plugins.

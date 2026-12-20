@@ -1,11 +1,7 @@
-Stoner Measurement pressure and mass-flow control
-=================================================
-
-The pressure and mass-flow extension provides the shared controller, its
-operator panel and chart, instrument drivers, simulators and sequence steps.
+.. include:: pressure_controllers.rst
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 3
 
-   pressure_controllers
+   sequence_commands
    api

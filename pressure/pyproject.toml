@@ -42,6 +42,9 @@ SimulatedMassFlowController = "stoner_measurement_pressure.instruments.simulated
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+stoner_measurement_pressure = ["guide.chm"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-v --tb=short"

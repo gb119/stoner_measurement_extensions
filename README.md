@@ -48,6 +48,27 @@ fresh environment installed from the resulting channel. The artifact includes th
 the noarch extension packages. The workflow's `core_ref` input selects the accompanying core checkout.
 Once published, use `-c phygbu` to install from the production Anaconda.org channel.
 
+## Installed help
+
+Open **Help → Extension Guides** in Stoner Measurement after installing an extension.
+On Windows, current builds open a compiled guide. The operator guide is the opening
+topic, and **Sequence commands** links to the individual plugin references grouped
+by type. The standalone HTML operator guide is also bundled for other platforms and
+older versions of Stoner Measurement.
+
+On Windows, build the compiled guides before making local wheel or Conda packages.
+Install Microsoft HTML Help Workshop and use the Stoner Measurement environment with
+Sphinx and a Qt binding. From this repository's root, run the following command.
+
+```powershell
+conda run -n stoner_measurement python scripts/build_extension_help.py
+```
+
+Pass one or more project names, such as `motor` or `daq_magnet`, to build selected
+guides. Use `--hhc` to specify the compiler path. The build checks that each registered
+sequence plugin has a linked topic and stages `guide.chm` in each package. The wheel
+and Conda workflows compile the guides before packaging.
+
 ## Python wheels and development installs
 
 From the collection root, install the desired extension into the same environment as core.
