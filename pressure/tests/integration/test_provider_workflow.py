@@ -22,7 +22,6 @@ from stoner_measurement_pressure.provider import PRESSURE_PROVIDER
 
 _OLD_MODULES = {
     "stoner_measurement_pressure.plugins.monitor": "stoner_measurement.plugins.monitor.pressure_controller",
-    "stoner_measurement_pressure.plugins.set_flow": "stoner_measurement.plugins.command.pressure_set_flow",
     "stoner_measurement_pressure.plugins.gauge_channel": "stoner_measurement.plugins.command.pressure_gauge_channel",
 }
 
@@ -30,7 +29,10 @@ _OLD_MODULES = {
 def _old_paths(text):
     for module, old in _OLD_MODULES.items():
         text = text.replace(f"{module}:", f"{old}:")
-    return text
+    return text.replace(
+        "stoner_measurement_pressure.plugins.set_flow:PressureSetFlowCommand",
+        "stoner_measurement.plugins.command:SetFlowCommand",
+    )
 
 
 def test_legacy_sequence_uses_the_shared_pressure_and_flow_sessions(managed_measurement_app, qtbot):

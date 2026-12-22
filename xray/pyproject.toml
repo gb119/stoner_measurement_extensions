@@ -31,6 +31,17 @@ read_diffractometer = "stoner_measurement_xray.plugins.read:ReadDiffractometerCo
 LegacyXrayDiffractometer = "stoner_measurement_xray.instruments:LegacyXrayDiffractometer"
 SimulatedXrayDiffractometer = "stoner_measurement_xray.instruments:SimulatedXrayDiffractometer"
 
+[project.entry-points."stoner_measurement.plugin_aliases"]
+"stoner_measurement.plugins.state_scan.xray_diffractometer.XrayDiffractometerScanPlugin" = "stoner_measurement_xray.plugins.scan:XrayDiffractometerScanPlugin"
+"stoner_measurement.plugins.state_scan.XrayDiffractometerScanPlugin" = "stoner_measurement_xray.plugins.scan:XrayDiffractometerScanPlugin"
+"stoner_measurement.plugins.XrayDiffractometerScanPlugin" = "stoner_measurement_xray.plugins.scan:XrayDiffractometerScanPlugin"
+"stoner_measurement.plugins.command.read_diffractometer.ReadDiffractometerCommand" = "stoner_measurement_xray.plugins.read:ReadDiffractometerCommand"
+"stoner_measurement.plugins.command.ReadDiffractometerCommand" = "stoner_measurement_xray.plugins.read:ReadDiffractometerCommand"
+"stoner_measurement.plugins.ReadDiffractometerCommand" = "stoner_measurement_xray.plugins.read:ReadDiffractometerCommand"
+"stoner_measurement.plugins.command.set_diffractometer.SetDiffractometerCommand" = "stoner_measurement_xray.plugins.set_angle:SetDiffractometerCommand"
+"stoner_measurement.plugins.command.SetDiffractometerCommand" = "stoner_measurement_xray.plugins.set_angle:SetDiffractometerCommand"
+"stoner_measurement.plugins.SetDiffractometerCommand" = "stoner_measurement_xray.plugins.set_angle:SetDiffractometerCommand"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

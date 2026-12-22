@@ -28,6 +28,12 @@ daq_field_scan = "stoner_measurement_daq_magnet.plugins:DaqFieldScanPlugin"
 daq_field_sweep = "stoner_measurement_daq_magnet.plugins:DaqFieldSweepPlugin"
 daq_field_monitor = "stoner_measurement_daq_magnet.plugins:DaqFieldMonitorPlugin"
 
+[project.entry-points."stoner_measurement.plugin_aliases"]
+"stoner_measurement.plugins.daq_magnet.DaqSetFieldCommand" = "stoner_measurement_daq_magnet.plugins:DaqSetFieldCommand"
+"stoner_measurement.plugins.daq_magnet.DaqFieldScanPlugin" = "stoner_measurement_daq_magnet.plugins:DaqFieldScanPlugin"
+"stoner_measurement.plugins.daq_magnet.DaqFieldSweepPlugin" = "stoner_measurement_daq_magnet.plugins:DaqFieldSweepPlugin"
+"stoner_measurement.plugins.daq_magnet.DaqFieldMonitorPlugin" = "stoner_measurement_daq_magnet.plugins:DaqFieldMonitorPlugin"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

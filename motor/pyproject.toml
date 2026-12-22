@@ -34,6 +34,19 @@ motor_controller_scan = "stoner_measurement_motor.plugins.scan:MotorControllerSc
 motor_controller_sweep = "stoner_measurement_motor.plugins.sweep:MotorControllerSweepPlugin"
 motor_angle_monitor = "stoner_measurement_motor.plugins.monitor:MotorAngleMonitorPlugin"
 
+[project.entry-points."stoner_measurement.plugin_aliases"]
+"stoner_measurement.plugins.command.set_position.SetPositionCommand" = "stoner_measurement_motor.plugins.set_position:SetPositionCommand"
+"stoner_measurement.plugins.command.SetPositionCommand" = "stoner_measurement_motor.plugins.set_position:SetPositionCommand"
+"stoner_measurement.plugins.state_scan.motor_controller.MotorControllerScanPlugin" = "stoner_measurement_motor.plugins.scan:MotorControllerScanPlugin"
+"stoner_measurement.plugins.state_scan.MotorControllerScanPlugin" = "stoner_measurement_motor.plugins.scan:MotorControllerScanPlugin"
+"stoner_measurement.plugins.MotorControllerScanPlugin" = "stoner_measurement_motor.plugins.scan:MotorControllerScanPlugin"
+"stoner_measurement.plugins.state_sweep.motor_controller.MotorControllerSweepPlugin" = "stoner_measurement_motor.plugins.sweep:MotorControllerSweepPlugin"
+"stoner_measurement.plugins.state_sweep.MotorControllerSweepPlugin" = "stoner_measurement_motor.plugins.sweep:MotorControllerSweepPlugin"
+"stoner_measurement.plugins.MotorControllerSweepPlugin" = "stoner_measurement_motor.plugins.sweep:MotorControllerSweepPlugin"
+"stoner_measurement.plugins.monitor.motor_controller.MotorAngleMonitorPlugin" = "stoner_measurement_motor.plugins.monitor:MotorAngleMonitorPlugin"
+"stoner_measurement.plugins.monitor.MotorAngleMonitorPlugin" = "stoner_measurement_motor.plugins.monitor:MotorAngleMonitorPlugin"
+"stoner_measurement.plugins.MotorAngleMonitorPlugin" = "stoner_measurement_motor.plugins.monitor:MotorAngleMonitorPlugin"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

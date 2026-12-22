@@ -39,6 +39,17 @@ mks_psr4a = "stoner_measurement_pressure.instruments.mks:MKSPSR4A"
 SimulatedPressureGaugeController = "stoner_measurement_pressure.instruments.simulated:SimulatedPressureGaugeController"
 SimulatedMassFlowController = "stoner_measurement_pressure.instruments.simulated:SimulatedMassFlowController"
 
+[project.entry-points."stoner_measurement.plugin_aliases"]
+"stoner_measurement.plugins.monitor.pressure_controller.PressureMonitorPlugin" = "stoner_measurement_pressure.plugins.monitor:PressureMonitorPlugin"
+"stoner_measurement.plugins.monitor.PressureMonitorPlugin" = "stoner_measurement_pressure.plugins.monitor:PressureMonitorPlugin"
+"stoner_measurement.plugins.command.pressure_gauge_channel.PressureGaugeChannelCommand" = "stoner_measurement_pressure.plugins.gauge_channel:PressureGaugeChannelCommand"
+"stoner_measurement.plugins.command.PressureGaugeChannelCommand" = "stoner_measurement_pressure.plugins.gauge_channel:PressureGaugeChannelCommand"
+"stoner_measurement.plugins.command.pressure_set_flow.SetFlowCommand" = "stoner_measurement_pressure.plugins.set_flow:PressureSetFlowCommand"
+"stoner_measurement.plugins.command.pressure_set_flow.PressureSetFlowCommand" = "stoner_measurement_pressure.plugins.set_flow:PressureSetFlowCommand"
+"stoner_measurement.plugins.command.SetFlowCommand" = "stoner_measurement_pressure.plugins.set_flow:PressureSetFlowCommand"
+"stoner_measurement.plugins.command.PressureSetFlowCommand" = "stoner_measurement_pressure.plugins.set_flow:PressureSetFlowCommand"
+"stoner_measurement_pressure.plugins.set_flow.SetFlowCommand" = "stoner_measurement_pressure.plugins.set_flow:PressureSetFlowCommand"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
