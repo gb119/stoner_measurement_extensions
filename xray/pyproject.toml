@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stoner-measurement-xray"
-version = "0.1.0b2"
+version = "0.1.0b3"
 description = "X-ray diffractometer controller and sequence plugins for Stoner Measurement"
 readme = "README.md"
 requires-python = ">=3.12"

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stoner-measurement-daq-magnet"
-version = "0.1.0b2"
+version = "0.1.0b3"
 description = "NI-DAQmx magnet controller extension for Stoner Measurement"
 readme = "README.md"
 requires-python = ">=3.12"
