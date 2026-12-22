@@ -6,13 +6,13 @@ from datetime import UTC, datetime
 
 import pytest
 from stoner_measurement.instruments.motor_controller import MotorMoveDirection
-from stoner_measurement.instruments.simulated import SimulatedMotorController
 from stoner_measurement_motor.controller import MotorControllerEngine
 from stoner_measurement_motor.controller.types import (
     MotorEngineState,
     MotorEngineStatus,
     MotorReading,
 )
+from stoner_measurement_motor.instruments.simulated import SimulatedMotorController
 
 
 def _repo_qapp(qapp):

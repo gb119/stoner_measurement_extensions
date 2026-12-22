@@ -22,10 +22,15 @@ requirements:
   run:
     - python >={{ python_min }}
     - stoner_measurement >=0.10.0rc2
+  run_constrained:
+    - pylablib >=1.4
+    - pyft232 >=0.12
 
 test:
   imports:
     - stoner_measurement_motor.controller
+    - stoner_measurement_motor.instruments.simulated
+    - stoner_measurement_motor.instruments.thorlabs
     - stoner_measurement_motor.provider
   commands:
     - >-
@@ -34,6 +39,8 @@ test:
       entries = distribution('stoner-measurement-motor').entry_points;
       assert {e.name for e in entries if e.group == 'stoner_measurement.plugins'} ==
       {'set_position', 'motor_controller_scan', 'motor_controller_sweep', 'motor_angle_monitor'};
+      assert {e.name for e in entries if e.group == 'stoner_measurement.instruments'} ==
+      {'SimulatedMotorController', 'ThorlabsHDR50', 'ThorlabsKDC101KPRMTE'};
       assert next(e for e in entries if e.group == 'stoner_measurement.controller_providers').load().provider_id
       == 'stoner_measurement.motor';
       guide = next(e for e in entries if e.group == 'stoner_measurement.user_guides');

@@ -15,12 +15,18 @@ dependencies = ["stoner_measurement>=0.10.0rc2"]
 [project.optional-dependencies]
 test = ["pytest>=8.0", "pytest-qt>=4.4"]
 docs = ["sphinx>=8.0"]
+kinesis = ["pylablib>=1.4", "pyft232>=0.12"]
 
 [project.entry-points."stoner_measurement.controller_providers"]
 "stoner_measurement.motor" = "stoner_measurement_motor.provider:MOTOR_PROVIDER"
 
 [project.entry-points."stoner_measurement.user_guides"]
 "stoner_measurement.motor" = "stoner_measurement_motor:GUIDE_TITLE"
+
+[project.entry-points."stoner_measurement.instruments"]
+SimulatedMotorController = "stoner_measurement_motor.instruments.simulated:SimulatedMotorController"
+ThorlabsHDR50 = "stoner_measurement_motor.instruments.thorlabs:ThorlabsHDR50"
+ThorlabsKDC101KPRMTE = "stoner_measurement_motor.instruments.thorlabs:ThorlabsKDC101KPRMTE"
 
 [project.entry-points."stoner_measurement.plugins"]
 set_position = "stoner_measurement_motor.plugins.set_position:SetPositionCommand"

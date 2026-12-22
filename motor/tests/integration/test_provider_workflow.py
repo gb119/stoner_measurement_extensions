@@ -6,12 +6,17 @@ import pytest
 from stoner_measurement.app import MeasurementApp
 from stoner_measurement.app_config import save_app_config
 from stoner_measurement.core.serializer import sequence_from_json, sequence_to_json
-from stoner_measurement.instruments.simulated import SimulatedMotorController
+from stoner_measurement.instruments import InstrumentDriverManager, MotorController
 from stoner_measurement.plugins.command.make_safe import MakeSafeCommand
 from stoner_measurement.scan.list_generator import ListScanGenerator
 from stoner_measurement.ui.settings_dialog import SettingsDialog
 from stoner_measurement_motor.controller import MotorControllerEngine
 from stoner_measurement_motor.controller.config import save_motor_controller_config
+from stoner_measurement_motor.instruments.simulated import SimulatedMotorController
+from stoner_measurement_motor.instruments.thorlabs import (
+    ThorlabsHDR50,
+    ThorlabsKDC101KPRMTE,
+)
 from stoner_measurement_motor.plugins.monitor import MotorAngleMonitorPlugin
 from stoner_measurement_motor.plugins.scan import MotorControllerScanPlugin
 from stoner_measurement_motor.plugins.set_position import SetPositionCommand
@@ -109,6 +114,17 @@ def test_legacy_steps_and_panel_share_one_motor(launch, qtbot, monkeypatch):
     assert motor.connected_driver is not None
     app.shutdown()
     assert motor.connected_driver is None
+
+
+def test_installed_motor_drivers_keep_their_saved_names():
+    manager = InstrumentDriverManager()
+    manager.discover()
+    drivers = manager.drivers_by_type(MotorController)
+
+    assert drivers["SimulatedMotorController"] is SimulatedMotorController
+    assert drivers["ThorlabsHDR50"] is ThorlabsHDR50
+    assert drivers["ThorlabsKDC101KPRMTE"] is ThorlabsKDC101KPRMTE
+    assert drivers["ThorlabsKDC101KPRMTE"].display_name() == "Thorlabs KDC 101 KPRMTE"
 
 
 def test_legacy_motor_checkbox_and_explicit_profile(launch, managed_qt_widget):

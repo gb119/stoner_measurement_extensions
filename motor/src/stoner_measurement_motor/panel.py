@@ -37,7 +37,6 @@ from stoner_measurement.ui.time_utils import format_local_time
 from stoner_measurement.ui.widgets import (
     FILTER_GPIB,
     FILTER_SERIAL,
-    AptControllerComboBox,
     RoundDialWidget,
     SISpinBox,
     VisaResourceComboBox,
@@ -52,6 +51,7 @@ from stoner_measurement.ui.widgets import (
 from stoner_measurement.ui.widgets.make_safe_button import MakeSafeButton
 from stoner_measurement.ui.window_activation import show_window_in_front
 
+from stoner_measurement_motor.apt_controller_widget import AptControllerComboBox
 from stoner_measurement_motor.controller.engine import MotorControllerEngine
 from stoner_measurement_motor.controller.types import (
     MotorEngineState,

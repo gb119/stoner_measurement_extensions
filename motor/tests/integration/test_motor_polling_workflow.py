@@ -1,11 +1,11 @@
 """Motor polling overrides apply only while a sequence is measuring."""
 
 import pytest
-from stoner_measurement.instruments.simulated import SimulatedMotorController
 from stoner_measurement.plugins.command.base import CommandPlugin
 from stoner_measurement.scan import ListScanGenerator
 from stoner_measurement.sweep import BaseSweepGenerator
 from stoner_measurement_motor.controller.engine import MotorControllerEngine
+from stoner_measurement_motor.instruments.simulated import SimulatedMotorController
 from stoner_measurement_motor.plugins.scan import MotorControllerScanPlugin
 from stoner_measurement_motor.plugins.sweep import MotorControllerSweepPlugin
 

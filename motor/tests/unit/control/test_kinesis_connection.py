@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import pytest
-from stoner_measurement.instruments.thorlabs import ThorlabsHDR50, ThorlabsKDC101KPRMTE
 from stoner_measurement_motor.controller.engine import MotorControllerEngine
+from stoner_measurement_motor.instruments.thorlabs import (
+    ThorlabsHDR50,
+    ThorlabsKDC101KPRMTE,
+)
 
 
 def test_engine_constructs_kinesis_driver_from_controller_serial(qapp, monkeypatch):

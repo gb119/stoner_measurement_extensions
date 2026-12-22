@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 import pytest
-from stoner_measurement.instruments.simulated import (
-    SimulatedMotorController,
-)
 from stoner_measurement.ui.widgets import VisaResourceStatus
 from stoner_measurement_motor.controller.engine import MotorControllerEngine
+from stoner_measurement_motor.instruments.simulated import SimulatedMotorController
 
 
 @pytest.fixture(autouse=True)

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 from stoner_measurement.instruments.motor_controller import MotorMoveDirection
-from stoner_measurement.instruments.simulated import SimulatedMotorController
 from stoner_measurement_motor.controller.engine import MotorControllerEngine
+from stoner_measurement_motor.instruments.simulated import SimulatedMotorController
 
 
 def test_make_safe_sends_motor_home_by_shortest_direction(qapp, monkeypatch):

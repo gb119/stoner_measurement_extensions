@@ -6,7 +6,8 @@ from stoner_measurement.core.builtin_controller_adapter import (
     subscribe_controller,
 )
 from stoner_measurement.core.controller_providers import ControllerProvider
-from stoner_measurement.ui.icons import make_motor_icon
+
+from stoner_measurement_motor.icon import make_motor_icon
 
 MOTOR_INSTANCE_ID = "motor_position"
 MOTOR_PROVIDER_ID = "stoner_measurement.motor"
